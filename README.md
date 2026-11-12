@@ -113,10 +113,9 @@ Mã chương tuân thủ quy tắc **`[Mã Khóa][Ký tự Chương]`**, trong �
 | STT | Mã `DocType` | Quy ước tên file gốc | Dung lượng gốc | Cơ chế Truy cập trên Hệ thống |
 | :-: | :--- | :--- | :--- | :--- |
 | 1 | `nen_tang` | `NỀN TẢNG [Mã]_[Tên bài].pdf` | ~250 – 500 KB | 🔓 **Public:** Mở tự do cho học sinh xem & tải |
-| 2 | `co_bia` | `(Có gắn bìa) NỀN TẢNG [Mã]_[Tên bài].pdf` | ~2.0 – 5.2 MB | 🔓 **Public:** Bản ghép bìa phục vụ in ấn |
-| 3 | `luyen_tap` | `LUYỆN TẬP [Mã]_[Tên bài].pdf` | ~195 – 235 KB | 🔓 **Public:** Phiếu bài tập tự luyện / Đề thi |
-| 4 | `dap_an_nen_tang` | `(Đáp án chép tay) NỀN TẢNG [Mã]_[Tên bài].pdf` | 15 – 31 MB *(Nén < 5MB)* | 🔒 **Conditional Lock:** Mở khóa sau khi nộp BTVN |
-| 5 | `dap_an_luyen_tap` | `(Đáp án chép tay) LUYỆN TẬP [Mã]_[Tên bài].pdf` | 14 – 18 MB *(Nén < 5MB)* | 🔒 **Conditional Lock:** Mở khóa sau khi nộp BTVN |
+| 2 | `luyen_tap` | `LUYỆN TẬP [Mã]_[Tên bài].pdf` | ~195 – 235 KB | 🔓 **Public:** Phiếu bài tập tự luyện / Đề thi |
+| 3 | `dap_an_nen_tang` | `(Đáp án chép tay) NỀN TẢNG [Mã]_[Tên bài].pdf` | 15 – 31 MB *(Nén < 5MB)* | 🔒 **Conditional Lock:** Mở khóa sau khi nộp BTVN |
+| 4 | `dap_an_luyen_tap` | `(Đáp án chép tay) LUYỆN TẬP [Mã]_[Tên bài].pdf` | 14 – 18 MB *(Nén < 5MB)* | 🔒 **Conditional Lock:** Mở khóa sau khi nộp BTVN |
 
 ---
 
