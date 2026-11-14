@@ -30,13 +30,16 @@ for (const u of USERS) {
                  VALUES (@name, @email, @hash, @role, (SELECT ClassGroupID FROM ClassGroups WHERE GroupName = @group));`);
 }
 
-// Tiến độ mẫu: VIP đã nộp KA1; PRO mới xem KE1 hai lần.
+// Tiến độ mẫu: VIP đã xem KA1 ba lần; PRO đã xem KE1 hai lần.
 await pool.request().query(`
+  DELETE h FROM HomeworkSubmissions h JOIN Students s ON s.StudentID = h.StudentID
+  WHERE s.Email IN ('vip.hocvien@math12.local','pro.hocvien@math12.local');
+
   DELETE p FROM StudentProgress p JOIN Students s ON s.StudentID = p.StudentID
   WHERE s.Email IN ('vip.hocvien@math12.local','pro.hocvien@math12.local');
 
-  INSERT INTO StudentProgress (StudentID, TopicID, ViewCount, LastAccessed, IsHomeworkSubmitted, CompletionPercent, SubmittedAt)
-  SELECT StudentID, 'KA1', 3, SYSUTCDATETIME(), 1, 100, SYSUTCDATETIME() FROM Students WHERE Email = 'vip.hocvien@math12.local';
+  INSERT INTO StudentProgress (StudentID, TopicID, ViewCount, LastAccessed, CompletionPercent, ScorePercent)
+  SELECT StudentID, 'KA1', 3, SYSUTCDATETIME(), 0, 0 FROM Students WHERE Email = 'vip.hocvien@math12.local';
 
   INSERT INTO StudentProgress (StudentID, TopicID, ViewCount, LastAccessed)
   SELECT StudentID, 'KE1', 2, SYSUTCDATETIME() FROM Students WHERE Email = 'pro.hocvien@math12.local';`);

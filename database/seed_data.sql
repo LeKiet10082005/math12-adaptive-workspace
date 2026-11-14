@@ -16,12 +16,17 @@ USING (VALUES
   ('K', N'KHÓA K: KIẾN THỨC NỀN TẢNG', 1),
   ('I', N'KHÓA I: CÁC CHUYÊN ĐỀ NÂNG CAO', 2),
   ('E', N'KHÓA E: TỔNG ÔN TRỌNG ĐIỂM', 3),
-  ('T', N'KHÓA T: LUYỆN ĐỀ THỰC CHIẾN PHÒNG THI', 4)
+  ('T', N'KHÓA T: LUYỆN ĐỀ THỰC CHIẾN PHÒNG THI', 4),
+  ('P2', N'DỰ ĐOÁN TRỌNG TÂM PHẦN II: ĐÚNG SAI TRONG ĐỀ THI THPTQG', 5),
+  ('P3', N'DỰ ĐOÁN TRỌNG TÂM PHẦN III: TRẢ LỜI NGẮN TRONG ĐỀ THI THPTQG', 6),
+  ('DE_SO', N'CHỮA ĐỀ THI THPTQG CÁC TRƯỜNG - SỞ', 7)
 ) AS s(CourseID, CourseName, DisplayOrder) ON t.CourseID = s.CourseID
+WHEN MATCHED THEN UPDATE SET CourseName = s.CourseName, DisplayOrder = s.DisplayOrder, IsActive = 1
 WHEN NOT MATCHED THEN INSERT (CourseID, CourseName, DisplayOrder) VALUES (s.CourseID, s.CourseName, s.DisplayOrder);
 GO
 
-/* TODO: thêm IA..IF khi có tên chương Khóa I */
+/* Repo hiện chưa có dữ liệu chương/topic IA..IF; không tự tạo tên học liệu giả. */
+/* Giữ mã chapter cũ cho các Topic đang có; chúng được chuyển sang Course độc lập. */
 MERGE dbo.Chapters AS t
 USING (VALUES
   ('KA', 'K', N'Chương 1: Ứng dụng đạo hàm', 1),
@@ -30,13 +35,27 @@ USING (VALUES
   ('KD', 'K', N'Chương 4: Xác suất có điều kiện và công thức Bayes', 4),
   ('KE', 'K', N'Chương 1 (Hình học): Vectơ trong không gian', 5),
   ('KF', 'K', N'Chương 2 (Hình học): Phương pháp tọa độ Oxyz', 6),
-  ('E_P2','E', N'Dự đoán trọng tâm phần II: Đúng sai trong đề thi THPTQG', 1),
-  ('E_P3','E', N'Dự đoán trọng tâm phần III: Trả lời ngắn trong đề thi THPTQG', 2),
-  ('T_DE','T', N'Bộ đề thực chiến chuẩn cấu trúc phòng thi', 1),
-  ('T_SO','T', N'Chữa đề thi THPTQG các trường - sở', 2)
+  ('E1','E', N'TỔNG ÔN CHƯƠNG 1: HÀM SỐ', 1),
+  ('E2','E', N'TỔNG ÔN CHƯƠNG 2: THỐNG KÊ', 2),
+  ('E3','E', N'TỔNG ÔN GÓC TRONG HÌNH HỌC KHÔNG GIAN CỔ ĐIỂN', 3),
+  ('E4','E', N'TỔNG ÔN KHOẢNG CÁCH TRONG HÌNH HỌC KHÔNG GIAN CỔ ĐIỂN', 4),
+  ('E5','E', N'TỔNG ÔN DÃY SỐ, CẤP SỐ CỘNG & CẤP SỐ NHÂN', 5),
+  ('E6','E', N'TỔNG ÔN LƯỢNG GIÁC', 6),
+  ('E7','E', N'TỔNG ÔN MŨ, LOGARIT', 7),
+  ('TK1','T', N'BỘ 10 ĐỀ ÔN THI THPTQG 2027 MỨC 8 - 8,5 ĐIỂM', 1),
+  ('TK2','T', N'BỘ 10 ĐỀ ÔN THI THPTQG 2027 MỨC 9 - 9,5 ĐIỂM', 2),
+  ('E_P2','P2', N'Dự đoán trọng tâm phần II: Đúng sai trong đề thi THPTQG', 1),
+  ('E_P3','P3', N'Dự đoán trọng tâm phần III: Trả lời ngắn trong đề thi THPTQG', 1),
+  ('T_SO','DE_SO', N'Chữa đề thi THPTQG các trường - sở', 1)
 ) AS s(ChapterID, CourseID, ChapterName, DisplayOrder) ON t.ChapterID = s.ChapterID
+WHEN MATCHED THEN UPDATE SET CourseID = s.CourseID, ChapterName = s.ChapterName,
+                             DisplayOrder = s.DisplayOrder, IsActive = 1
 WHEN NOT MATCHED THEN INSERT (ChapterID, CourseID, ChapterName, DisplayOrder)
      VALUES (s.ChapterID, s.CourseID, s.ChapterName, s.DisplayOrder);
+GO
+
+/* Ẩn nhưng bảo toàn nhánh T_DE cũ; dữ liệu chưa được xác định thuộc TK1 hay TK2. */
+UPDATE dbo.Chapters SET IsActive = 0 WHERE ChapterID = 'T_DE';
 GO
 
 MERGE dbo.Topics AS t
@@ -63,7 +82,6 @@ USING (VALUES
   ('KF4','KF',N'Phương trình mặt cầu',4),
   ('EP2_01','E_P2',N'Đúng sai trọng điểm 01',1),
   ('EP3_01','E_P3',N'Trả lời ngắn trọng điểm 01',1),
-  ('TDE_01','T_DE',N'Đề thực chiến 01',1),
   ('TSO_01','T_SO',N'Đề thi thử Sở GD&ĐT 01',1)
 ) AS s(TopicID, ChapterID, TopicName, DisplayOrder) ON t.TopicID = s.TopicID
 WHEN NOT MATCHED THEN INSERT (TopicID, ChapterID, TopicName, DisplayOrder)

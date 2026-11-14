@@ -16,7 +16,8 @@ export async function analytics(req, res) {
     SELECT s.StudentID, s.FullName, g.GroupName,
            ISNULL(p.ViewCount, 0) AS ViewCount, p.LastAccessed,
            ISNULL(p.IsHomeworkSubmitted, 0) AS IsHomeworkSubmitted,
-           ISNULL(p.CompletionPercent, 0) AS CompletionPercent, p.Score
+           ISNULL(p.CompletionPercent, 0) AS CompletionPercent,
+           ISNULL(p.ScorePercent, 0) AS ScorePercent, p.Score
     FROM Students s
     LEFT JOIN ClassGroups g ON g.ClassGroupID = s.ClassGroupID
     LEFT JOIN StudentProgress p ON p.StudentID = s.StudentID AND p.TopicID = @t
@@ -26,7 +27,8 @@ export async function analytics(req, res) {
   res.json(recordset.map((r) => ({
     studentId: r.StudentID, fullName: r.FullName, classGroup: r.GroupName,
     viewCount: r.ViewCount, lastAccessed: r.LastAccessed,
-    submitted: !!r.IsHomeworkSubmitted, completionPercent: Number(r.CompletionPercent), score: r.Score,
+    submitted: !!r.IsHomeworkSubmitted, completionPercent: Number(r.CompletionPercent),
+    scorePercent: Number(r.ScorePercent), score: r.Score,
   })));
 }
 

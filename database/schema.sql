@@ -32,7 +32,8 @@ CREATE TABLE dbo.Students (
 );
 GO
 
-/* 3. Khóa học: K, I, E, T */
+/* 3. Phân hệ cấp 1 (Courses): K, I, E, T, P2, P3, DE_SO.
+   CourseID VARCHAR(5) chứa được mã dài nhất hiện tại: DE_SO (5 ký tự). */
 IF OBJECT_ID(N'dbo.Courses', N'U') IS NULL
 CREATE TABLE dbo.Courses (
     CourseID     VARCHAR(5) NOT NULL CONSTRAINT PK_Courses PRIMARY KEY,
@@ -42,7 +43,8 @@ CREATE TABLE dbo.Courses (
 );
 GO
 
-/* 4. Chương / chuyên mục: KA..KF, IA..IF, E_P2, E_P3, T_DE, T_SO */
+/* 4. Chương / thư mục con: KA..KF, IA..IF, E1..E7, TK1..TK2 và nhánh chuyên đề độc lập.
+   ChapterID VARCHAR(10) đủ cho các mã hiện tại, gồm DE_SO. */
 IF OBJECT_ID(N'dbo.Chapters', N'U') IS NULL
 CREATE TABLE dbo.Chapters (
     ChapterID    VARCHAR(10) NOT NULL CONSTRAINT PK_Chapters PRIMARY KEY,
@@ -67,7 +69,7 @@ CREATE TABLE dbo.Topics (
 );
 GO
 
-/* 6. Tệp PDF của mỗi chuyên đề */
+/* 6. Tệp PDF của mỗi chuyên đề (4 loại học liệu MVP) */
 IF OBJECT_ID(N'dbo.Documents', N'U') IS NULL
 CREATE TABLE dbo.Documents (
     DocumentID INT IDENTITY(1,1) CONSTRAINT PK_Documents PRIMARY KEY,
@@ -75,7 +77,7 @@ CREATE TABLE dbo.Documents (
                REFERENCES dbo.Topics(TopicID) ON UPDATE CASCADE,
     DocType    VARCHAR(30) NOT NULL
                CONSTRAINT CK_Documents_Type CHECK (DocType IN
-               ('nen_tang','co_bia','luyen_tap','dap_an_nen_tang','dap_an_luyen_tap')),
+               ('nen_tang','luyen_tap','dap_an_nen_tang','dap_an_luyen_tap')),
     FileName   NVARCHAR(300) NOT NULL,
     FileURL    NVARCHAR(600) NOT NULL,
     FileSizeKB INT NULL,
@@ -83,7 +85,7 @@ CREATE TABLE dbo.Documents (
 );
 GO
 
-/* 7. Tiến độ học: telemetry + trạng thái nộp BTVN */
+/* 7. Tiến độ học: telemetry + trạng thái và kết quả tốt nhất */
 IF OBJECT_ID(N'dbo.StudentProgress', N'U') IS NULL
 CREATE TABLE dbo.StudentProgress (
     ProgressID          INT IDENTITY(1,1) CONSTRAINT PK_StudentProgress PRIMARY KEY,
@@ -94,10 +96,33 @@ CREATE TABLE dbo.StudentProgress (
     ViewCount           INT NOT NULL CONSTRAINT DF_Progress_Views DEFAULT 0,
     LastAccessed        DATETIME2 NULL,
     IsHomeworkSubmitted BIT NOT NULL CONSTRAINT DF_Progress_Submitted DEFAULT 0,
-    CompletionPercent   DECIMAL(5,2) NOT NULL CONSTRAINT DF_Progress_Pct DEFAULT 0,
+    CompletionPercent   DECIMAL(5,2) NOT NULL CONSTRAINT DF_Progress_CompletionPct DEFAULT 0,
+    ScorePercent        DECIMAL(5,2) NOT NULL CONSTRAINT DF_Progress_ScorePct DEFAULT 0,
     Score               DECIMAL(6,2) NULL,
-    SubmittedAnswers    NVARCHAR(MAX) NULL,
     SubmittedAt         DATETIME2 NULL,
     CONSTRAINT UQ_Progress_StudentTopic UNIQUE (StudentID, TopicID)
 );
+GO
+
+/* 8. Lịch sử từng lần nộp BTVN */
+IF OBJECT_ID(N'dbo.HomeworkSubmissions', N'U') IS NULL
+CREATE TABLE dbo.HomeworkSubmissions (
+    SubmissionID INT IDENTITY(1,1) CONSTRAINT PK_HomeworkSubmissions PRIMARY KEY,
+    StudentID    INT NOT NULL CONSTRAINT FK_Submissions_Students
+                 REFERENCES dbo.Students(StudentID) ON DELETE CASCADE,
+    TopicID      VARCHAR(20) NOT NULL CONSTRAINT FK_Submissions_Topics
+                 REFERENCES dbo.Topics(TopicID) ON UPDATE CASCADE,
+    AnswersJson  NVARCHAR(MAX) NULL,
+    ScorePercent DECIMAL(5,2) NOT NULL,
+    SubmittedAt  DATETIME2 NULL
+);
+GO
+
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes
+    WHERE object_id = OBJECT_ID(N'dbo.HomeworkSubmissions')
+      AND name = N'IX_HomeworkSubmissions_StudentTopic_SubmittedAt'
+)
+CREATE INDEX IX_HomeworkSubmissions_StudentTopic_SubmittedAt
+    ON dbo.HomeworkSubmissions (StudentID, TopicID, SubmittedAt DESC);
 GO
