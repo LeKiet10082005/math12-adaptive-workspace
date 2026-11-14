@@ -1,0 +1,12 @@
+node_modules/
+dist/
+venv/
+.venv/
+__pycache__/
+.env
+*.log
+.DS_Store
+
+# File PDF nén tạm / học liệu gốc nặng
+*.tmp.pdf
+storage/

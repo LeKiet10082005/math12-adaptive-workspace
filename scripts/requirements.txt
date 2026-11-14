@@ -1,0 +1,2 @@
+# compress_pdf.py chỉ dùng thư viện chuẩn của Python 3.10+.
+# Cần cài thêm Ghostscript 10.x (lệnh gs hoặc gswin64c) trong PATH.
