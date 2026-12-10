@@ -17,13 +17,13 @@ export function getDocumentUrl(url) {
   return new URL(normalizedUrl, `${backendOrigin.replace(/\/+$/, "")}/`).toString();
 }
 
-export default function PdfSplitViewer({ documents, activeDoc, onSelectDoc, children }) {
+export default function PdfSplitViewer({ documents, activeDoc, onSelectDoc, children, mobilePanel = "document" }) {
   const docsByType = new Map(documents.map((document) => [document.type, document]));
   const activeDocumentUrl = getDocumentUrl(activeDoc?.url);
   const hasAvailablePdf = documents.some((document) => document.url && !document.locked);
 
   return (
-    <section className="workspace-content grid grid-cols-1 lg:grid-cols-12 gap-5 w-full">
+    <section className={`workspace-content mobile-panel-${mobilePanel} grid grid-cols-1 lg:grid-cols-12 gap-5 w-full`}>
       <div className="pdf-panel lg:col-span-7 min-h-[75vh]" aria-labelledby="document-panel-title">
         <div className="pdf-panel-heading">
           <div className="workspace-panel-title">

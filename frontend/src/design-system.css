@@ -519,6 +519,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .login-card { padding: 30px; }
 }
 @media (max-width: 620px) {
+  .workspace-mobile-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+  .workspace-mobile-tabs button { min-height: 42px; border: 0; border-radius: 10px; color: var(--muted); background: transparent; font-size: 13px; font-weight: 700; }
+  .workspace-mobile-tabs button.is-active { color: #fff; background: var(--primary); }
+  .workspace-content.mobile-panel-document > .answer-panel { display: none; }
+  .workspace-content.mobile-panel-answer > .pdf-panel { display: none; }
   :root { --navbar-height: 64px; }
   .top-navbar { grid-template-columns: minmax(0, 1fr) 40px 40px auto; gap: 6px; min-height: var(--navbar-height); padding: 8px 12px; }
   .navbar-brand { gap: 8px; }
@@ -1104,6 +1109,7 @@ h1, h2, h3, h4, h5, h6 { text-transform: none; }
 .document-tab.is-active { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); box-shadow: inset 0 0 0 1px var(--primary); }
 .status-done, .chapter-status.done, .topic-status.done { color: #18794e; background: #e8f5ee; }
 .status-pending, .chapter-status.not-started, .topic-status.not-started { color: #8a4b08; background: #fff4dc; }
+.workspace-mobile-tabs { display: none; }
 @media (max-width: 1160px) {
   .workspace-content > .answer-panel { position: static; max-height: none; overflow: visible; }
   .answer-submit-zone { position: static; margin: 0; padding: 12px 0 0; background: #fff; }

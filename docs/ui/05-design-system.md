@@ -72,3 +72,27 @@ Numeric values (score, completion, percentage, views, duration) use tabular nume
 - Confirm before irreversible submit; state unanswered item count. On failed submit, keep the local draft and restore an editable state.
 
 The conservative color and consistent status guidance is informed by 08-UIDesign.pdf, pp. 9–11 and 29. The palette and numeric thresholds are product decisions to verify against the NFR contrast targets, not copied values from the lecture slides.
+
+## Phase A/B visual tokens
+
+The canonical implementation is in `frontend/src/design-system.css`. The visual refresh uses:
+
+| Token | Value | Purpose |
+|---|---:|---|
+| `--canvas` | `#F6F8FF` | Page background |
+| `--surface` | `#FFFFFF` | Cards and panels |
+| `--ink` | `#0B1B4D` | Primary text |
+| `--muted` | `#4D5D7A` | Secondary text, at least 13 px |
+| `--line` | `#DBE4F3` | Thin borders |
+| `--primary` | `#2447D6` | Main blue |
+| `--blue-light` | `#3B82F6` | Blue gradient endpoint |
+| `--navy` | `#0B1B4D` | Navy text and dark surfaces |
+| `--amber` | `#FFB02E` | Secondary CTA and warm emphasis |
+| `--radius-card` | `20px` | Cards and major panels |
+| `--shadow-card` | Multi-layer soft blue shadow | Depth without heavy borders |
+
+Blue is the only global brand color. Blue, violet, amber, cyan and red tones may identify separate course families, but success, warning and error must additionally use text and an icon. Green/red/yellow are reserved for state meaning.
+
+Typography uses Be Vietnam Pro Vietnamese subset, with no negative heading tracking. Headings use at least `1.32` line-height and body copy `1.6`. Supporting text is at least `13px`; content text is at least `15px`. Interactive targets are at least `44px`.
+
+Cards use 16–24px radii, 8px spacing rhythm, soft elevation and restrained 2–4px hover lift. Motion is disabled under `prefers-reduced-motion`. Login uses a blue mathematical SVG illustration drawn for this product, while the workspace uses a fixed sidebar that collapses into an icon rail and becomes a mobile two-tab document/answer switcher.

@@ -73,4 +73,10 @@ This is a conceptual mapping, not a proposal to add a frontend MVC framework.
 - **Reason:** The UI has a small component surface and adding a large framework would increase bundle and maintenance cost.
 - **Tradeoff:** Keyboard, focus, semantics and state styling are the project's responsibility and must be verified.
 
+### ADR-UI-04 — Bundle Vietnamese Be Vietnam Pro subset
+
+- **Decision:** Keep the Be Vietnam Pro Vietnamese font subsets in the frontend bundle and load only 400/500/600/700/800 weights.
+- **Reason:** The UI is Vietnamese-first and web-safe fallbacks can misrender diacritics or change line metrics.
+- **Tradeoff:** Several small font files add bundle weight, but the glyph coverage and local rendering are more predictable.
+
 The 4+1 view framing follows the architectural views described in 06-ArchitecturalDesign.pdf, p. 18. The small, stable interfaces reflect the course material's layered-architecture tradeoffs (pp. 15, 28).

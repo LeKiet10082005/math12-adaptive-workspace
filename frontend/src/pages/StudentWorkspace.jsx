@@ -20,6 +20,7 @@ export default function StudentWorkspace({
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [mobilePanel, setMobilePanel] = useState("document");
 
   useEffect(() => {
     let active = true;
@@ -80,6 +81,10 @@ export default function StudentWorkspace({
   return (
     <div className="workspace-page">
       <div className="workspace-container w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="workspace-mobile-tabs" role="tablist" aria-label="Chế độ học tập">
+          <button type="button" role="tab" aria-selected={mobilePanel === "document"} className={mobilePanel === "document" ? "is-active" : ""} onClick={() => setMobilePanel("document")}>Tài liệu</button>
+          <button type="button" role="tab" aria-selected={mobilePanel === "answer"} className={mobilePanel === "answer" ? "is-active" : ""} onClick={() => setMobilePanel("answer")}>Phiếu trả lời</button>
+        </div>
         <header className="workspace-toolbar">
           <button type="button" className="back-button workspace-back" onClick={onBack}>
             ← Quay lại chương {chapter?.id || ""}
@@ -118,6 +123,7 @@ export default function StudentWorkspace({
           documents={topic.documents}
           activeDoc={activeDoc}
           onSelectDoc={setActiveDoc}
+          mobilePanel={mobilePanel}
         >
           {user.role === "admin" ? (
             <div className="teacher-workspace-note">
