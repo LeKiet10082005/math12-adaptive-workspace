@@ -96,3 +96,10 @@ Blue is the only global brand color. Blue, violet, amber, cyan and red tones may
 Typography uses Be Vietnam Pro Vietnamese subset, with no negative heading tracking. Headings use at least `1.32` line-height and body copy `1.6`. Supporting text is at least `13px`; content text is at least `15px`. Interactive targets are at least `44px`.
 
 Cards use 16–24px radii, 8px spacing rhythm, soft elevation and restrained 2–4px hover lift. Motion is disabled under `prefers-reduced-motion`. Login uses a blue mathematical SVG illustration drawn for this product, while the workspace uses a fixed sidebar that collapses into an icon rail and becomes a mobile two-tab document/answer switcher.
+
+## Validation record
+
+- Playwright: 8 tests passed, including 1440/1024/768/390px layout checks, logo lockup, serious/critical axe checks and screenshot capture.
+- Axe: no serious or critical violations across the seven primary screens.
+- Lighthouse production preview for login: Accessibility 100, Performance 100.
+- Before/after screenshots are stored under `docs/ui/screenshots/before/` and `docs/ui/screenshots/after/`.
