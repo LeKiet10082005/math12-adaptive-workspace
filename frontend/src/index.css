@@ -1346,3 +1346,171 @@ body, .app-shell, .app-main, .workspace-page { background: #f8fafc; color: #0f17
   .document-tab { min-height: 80px; }
   .navbar-user button { display: grid; }
 }
+
+/* Teacher dashboard: compact KPI hierarchy, clear controls, and mobile-friendly rows. */
+.teacher-dashboard { gap: 18px; }
+.teacher-dashboard .dashboard-page-heading h2 { margin-bottom: 5px; color: #1b2825; font-size: clamp(22px, 2.4vw, 29px); letter-spacing: -.035em; }
+.teacher-dashboard .muted-copy { margin: 0; font-size: 13px; }
+.teacher-dashboard .heading-badge { padding: 6px 10px; color: #35584e; background: #edf4f0; font-size: 10px; }
+.teacher-dashboard .metric-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.teacher-dashboard .filter-toolbar { align-items: end; padding: 16px; border-color: #dfe5e1; box-shadow: 0 1px 2px rgba(15, 23, 42, .035); }
+.teacher-dashboard .filter-field { min-width: min(430px, 100%); gap: 7px; color: #52615d; font-size: 12px; }
+.teacher-dashboard .filter-field select { height: 44px; padding-inline: 12px 34px; border-color: #d7dfdb; color: #1b2825; font-size: 13px; }
+.teacher-dashboard .group-filter { gap: 7px; }
+.teacher-dashboard .filter-chip { min-height: 40px; padding-inline: 14px; border-color: #dfe5e1; color: #52615d; font-size: 12px; transition: color .15s ease, border-color .15s ease, background .15s ease; }
+.teacher-dashboard .filter-chip:hover:not(:disabled) { border-color: #9bb2a8; background: #f4f7f5; }
+.teacher-dashboard .filter-chip.is-selected { border-color: #496b60; color: white; background: #496b60; }
+.teacher-dashboard .metric-card { min-height: 102px; gap: 14px; padding: 18px; border-color: #dfe5e1; box-shadow: 0 1px 2px rgba(15, 23, 42, .035); }
+.teacher-dashboard .metric-icon { width: 42px; height: 42px; flex-basis: 42px; border-radius: 12px; font-size: 18px; }
+.teacher-dashboard .metric-icon.blue { color: #496b60; background: #edf4f0; }
+.teacher-dashboard .metric-icon.green { color: #16754f; background: #e9f5ee; }
+.teacher-dashboard .metric-icon.violet { color: #7651a5; background: #f2eef8; }
+.teacher-dashboard .metric-icon.orange { color: #a96522; background: #fbf1e6; }
+.teacher-dashboard .metric-label { color: #52615d; font-size: 11px; font-weight: 600; }
+.teacher-dashboard .metric-value { margin-top: 5px; color: #1b2825; font-size: 27px; line-height: 1.1; }
+.teacher-dashboard .metric-detail { margin-top: 5px; color: #64716d; font-size: 10px; }
+.teacher-dashboard .surface-card { padding: 20px; border-color: #dfe5e1; box-shadow: 0 1px 2px rgba(15, 23, 42, .035); }
+.teacher-dashboard .card-heading h3 { color: #1b2825; font-size: 16px; line-height: 1.4; }
+.teacher-dashboard .eyebrow { font-size: 10px; }
+.teacher-dashboard .chart-legend { gap: 14px; color: #52615d; font-size: 11px; }
+.teacher-dashboard .chart-legend i { width: 8px; height: 8px; }
+.teacher-dashboard .group-chart { gap: 12px; }
+.teacher-dashboard .group-chart-row { padding: 15px; border-color: #e7ece9; border-radius: 10px; }
+.teacher-dashboard .group-chart-label { color: #26352f; font-size: 13px; }
+.teacher-dashboard .group-chart-label span { color: #64716d; font-size: 11px; }
+.teacher-dashboard .group-chart-metrics { gap: 10px; margin-top: 14px; }
+.teacher-dashboard .mini-bar-row { grid-template-columns: 64px minmax(40px, 1fr) 38px; gap: 9px; color: #52615d; font-size: 10px; }
+.teacher-dashboard .mini-bar-row > strong { color: #26352f; font-size: 10px; }
+.teacher-dashboard .mini-bar { height: 7px; background: #edf1ee; }
+.teacher-dashboard .table-card { gap: 14px; }
+.teacher-dashboard .table-loading { margin: -5px 0 0; color: #52615d; font-size: 12px; }
+.teacher-dashboard .table-scroll { overflow: auto; border: 1px solid #e7ece9; border-radius: 10px; }
+.teacher-dashboard .data-table { min-width: 790px; white-space: normal; }
+.teacher-dashboard .data-table th { padding: 13px 14px; border-bottom-color: #e7ece9; color: #52615d; background: #f8faf8; font-size: 10px; letter-spacing: .045em; }
+.teacher-dashboard .data-table td { padding: 14px; border-bottom-color: #edf1ee; color: #394740; font-size: 12px; line-height: 1.45; }
+.teacher-dashboard .data-table tbody tr:last-child td { border-bottom: 0; }
+.teacher-dashboard .data-table tbody tr:not(.empty-row):hover { background: #f9fbfa; }
+.teacher-dashboard .data-table td strong { color: #1b2825; font-size: 13px; }
+.teacher-dashboard .class-tag { display: inline-flex; border-radius: 999px; padding: 4px 9px; color: #35584e; background: #edf4f0; font-size: 11px; font-weight: 650; }
+.teacher-dashboard .view-count { min-width: 30px; height: 27px; color: #35584e; background: #edf4f0; }
+.teacher-dashboard .status-tag { padding: 6px 9px; font-size: 10px; }
+.teacher-dashboard .empty-table { white-space: normal; }
+.teacher-dashboard .alert { margin: 0; font-size: 12px; }
+
+.filter-field select,
+.short-answer-row input,
+.login-field > input,
+.password-input-wrap input {
+  transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+.filter-field select:focus,
+.short-answer-row input:focus,
+.login-field > input:focus,
+.password-input-wrap:focus-within input {
+  border-color: #668d7e;
+  box-shadow: 0 0 0 3px rgba(73, 107, 96, .16);
+}
+.filter-field select:disabled,
+.short-answer-row input:disabled,
+.login-field input:disabled,
+button:disabled {
+  cursor: not-allowed;
+}
+.button:disabled,
+.filter-chip:disabled { opacity: .58; }
+.button-primary:disabled { color: #fff; background: #89a99c; }
+.button:focus-visible,
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #79a594;
+  outline-offset: 2px;
+}
+.submission-hint { margin: -2px 0 0; color: #64716d; font-size: 12px; }
+.answer-sheet .alert { font-size: 12px; }
+.submission-result { border-color: #b8dfcb; background: #eff8f2; }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 760px) {
+  .teacher-dashboard .filter-toolbar { align-items: stretch; }
+  .teacher-dashboard .filter-field { min-width: 100%; }
+  .teacher-dashboard .group-filter { width: 100%; }
+  .teacher-dashboard .table-scroll { overflow: visible; border: 0; }
+  .teacher-dashboard .data-table { display: block; min-width: 0; }
+  .teacher-dashboard .data-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .teacher-dashboard .data-table tbody { display: grid; gap: 10px; }
+  .teacher-dashboard .data-table tbody tr:not(.empty-row) {
+    display: grid;
+    gap: 0;
+    padding: 5px 14px;
+    border: 1px solid #e7ece9;
+    border-radius: 10px;
+    background: #fff;
+  }
+  .teacher-dashboard .data-table td {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 9px 0;
+    border-bottom: 1px solid #edf1ee;
+    text-align: right;
+  }
+  .teacher-dashboard .data-table td::before {
+    flex: 0 0 auto;
+    color: #64716d;
+    content: attr(data-label);
+    font-size: 11px;
+    font-weight: 600;
+    text-align: left;
+  }
+  .teacher-dashboard .data-table td:first-child { padding-top: 11px; }
+  .teacher-dashboard .data-table td:first-child strong { font-size: 14px; }
+  .teacher-dashboard .data-table td:last-child { border-bottom: 0; }
+  .teacher-dashboard .data-table tbody tr.empty-row { display: block; }
+  .teacher-dashboard .data-table td.empty-table { display: block; padding: 20px !important; text-align: center; }
+  .teacher-dashboard .data-table td.empty-table::before { content: none; }
+}
+
+@media (max-width: 900px) {
+  .teacher-dashboard .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 520px) {
+  .teacher-dashboard { gap: 14px; }
+  .teacher-dashboard .surface-card { padding: 16px; }
+  .teacher-dashboard .dashboard-page-heading { gap: 10px; }
+  .teacher-dashboard .metric-card { min-height: 92px; gap: 9px; padding: 12px; }
+  .teacher-dashboard .metric-icon { width: 34px; height: 34px; flex-basis: 34px; }
+  .teacher-dashboard .metric-value { font-size: 23px; }
+  .teacher-dashboard .metric-label { font-size: 10px; }
+  .teacher-dashboard .metric-detail { font-size: 9px; }
+  .teacher-dashboard .card-heading { flex-direction: column; }
+  .teacher-dashboard .chart-legend { gap: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .teacher-dashboard .filter-chip,
+  .filter-field select,
+  .short-answer-row input,
+  .login-field > input,
+  .password-input-wrap input { transition: none; }
+}

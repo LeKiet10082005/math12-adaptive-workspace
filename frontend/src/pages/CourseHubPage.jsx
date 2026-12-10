@@ -1,3 +1,5 @@
+import { toSentenceCase } from "../utils/text.js";
+
 const CORE_COURSE_IDS = ["K", "I", "E", "T"];
 const EXAM_COURSE_IDS = ["P2", "P3", "DE_SO"];
 
@@ -42,7 +44,7 @@ function CourseCard({ course, progress, onOpenCourse }) {
         <span className="course-code-badge">KHÓA {course.id}</span>
         <span className="course-count-label">{metrics.chapters} chương · {metrics.topics} chuyên đề</span>
       </div>
-      <h3>{course.name}</h3>
+      <h3>{toSentenceCase(course.name)}</h3>
       <p>{COURSE_DESCRIPTIONS[course.id] || "Khám phá lộ trình học tập và các chuyên đề của khóa học."}</p>
       <div className="course-card-progress">
         <div><span>Tiến độ khóa học</span><strong>{metrics.percent}%</strong></div>
@@ -90,10 +92,22 @@ export default function CourseHubPage({ tree, progress, onOpenCourse, onOpenTopi
 
   return (
     <main className="hub-page">
+      <header className="hub-page-heading">
+        <div>
+          <p className="eyebrow">LỚP TOÁN 12 THẦY KIỆT</p>
+          <h1>Kho học liệu</h1>
+          <p>Chọn phân hệ, theo dõi lộ trình và tiếp tục học theo tiến độ của bạn.</p>
+        </div>
+        <div className="hub-overview-stats" aria-label="Quy mô kho học liệu">
+          <span><strong>{tree.length}</strong> phân hệ</span>
+          <span><strong>{allTopics.length}</strong> chuyên đề</span>
+        </div>
+      </header>
+
       <section className="continue-banner" aria-label="Tiếp tục học gần nhất">
         <div className="continue-banner-copy">
-          <p className="eyebrow">TIẾP TỤC HỌC GẦN NHẤT</p>
-          <h1>{continueTopic ? `${continueTopic.id}: ${continueTopic.name}` : "Chọn một khóa học để bắt đầu"}</h1>
+          <p className="eyebrow">LỘ TRÌNH ĐANG TIẾP TỤC</p>
+          <h2>{continueTopic ? `${continueTopic.id}: ${toSentenceCase(continueTopic.name)}` : "Chọn một khóa học để bắt đầu"}</h2>
           <p>{continueTopic ? `${continueTopic.courseId} · ${continueTopic.chapterId}` : "Khám phá lộ trình học Toán 12 của bạn."}</p>
         </div>
         <div className="continue-banner-progress">
@@ -154,3 +168,4 @@ export default function CourseHubPage({ tree, progress, onOpenCourse, onOpenTopi
     </main>
   );
 }
+

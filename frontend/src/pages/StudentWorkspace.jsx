@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { errorMessage, topicsApi } from "../api/client.js";
 import PdfSplitViewer, { getDocumentUrl } from "../components/PdfSplitViewer.jsx";
 import AnswerSheet from "../components/AnswerSheet.jsx";
+import { toSentenceCase } from "../utils/text.js";
 
 export default function StudentWorkspace({
   user,
@@ -45,8 +46,31 @@ export default function StudentWorkspace({
     return () => { active = false; };
   }, [topicId, refreshKey]);
 
-  if (loading) return <div className="surface-card workspace-loading">Đang tải chuyên đề...</div>;
-  if (error) return <p className="alert alert-error" role="alert">{error}</p>;
+  if (loading) return (
+    <main className="workspace-page workspace-state-page" aria-busy="true">
+      <div className="surface-card workspace-state-card" role="status">
+        <span className="loading-spinner" aria-hidden="true" />
+        <div><p className="eyebrow">ĐANG TẢI HỌC LIỆU</p><h1>Một chút nữa thôi</h1><p>Đang lấy tài liệu và phiếu trả lời của chuyên đề.</p></div>
+      </div>
+    </main>
+  );
+  if (error) return (
+    <main className="workspace-page workspace-state-page">
+      <section className="surface-card workspace-state-card">
+        <span className="workspace-state-icon error-state-icon" aria-hidden="true">!</span>
+        <div className="workspace-state-copy">
+          <p className="eyebrow">KHÔNG TẢI ĐƯỢC HỌC LIỆU</p>
+          <h1>Chưa thể mở chuyên đề</h1>
+          <p>Kiểm tra kết nối tới máy chủ rồi thử tải lại.</p>
+          <p className="alert alert-error" role="alert">{error}</p>
+          <div className="workspace-state-actions">
+            <button type="button" className="button button-primary" onClick={() => setRefreshKey((key) => key + 1)}>Thử tải lại</button>
+            <button type="button" className="button button-secondary" onClick={onBack}>Quay lại chương</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
   if (!topic) return null;
 
   const hasAnswerQuestions = ["part1", "part2", "part3"].some(
@@ -60,12 +84,6 @@ export default function StudentWorkspace({
           <button type="button" className="back-button workspace-back" onClick={onBack}>
             ← Quay lại chương {chapter?.id || ""}
           </button>
-          <nav className="workspace-breadcrumb" aria-label="Vị trí bài học">
-            <button type="button" onClick={onBack}>Kho học liệu</button>
-            {course && <><span>/</span><strong>{course.id}</strong></>}
-            {chapter && <><span>/</span><strong>{chapter.id}</strong></>}
-            <span>/</span><strong>{topic.topic.id}</strong>
-          </nav>
           <div className="topic-switcher">
             <button
               type="button"
@@ -87,7 +105,7 @@ export default function StudentWorkspace({
         <section className="workspace-title">
           <div>
             <p className="eyebrow">{topic.topic.id} · BÀI HỌC</p>
-            <h1>{topic.topic.name}</h1>
+            <h1>{toSentenceCase(topic.topic.name)}</h1>
           </div>
           {topic.homeworkSubmitted && (
             <span className="status-tag status-done">

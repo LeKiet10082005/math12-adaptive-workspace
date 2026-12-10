@@ -1,3 +1,5 @@
+import { toSentenceCase } from "../utils/text.js";
+
 function courseStats(course, progress) {
   const chapters = course.chapters || [];
   const topics = chapters.flatMap((chapter) => chapter.topics || []);
@@ -40,7 +42,7 @@ function ChapterCard({ course, chapter, progress, onOpenChapter }) {
             : stats.completed > 0 ? "Đang học" : "Chưa học"}
         </span>
       </div>
-      <h3>{chapter.name}</h3>
+      <h3>{toSentenceCase(chapter.name)}</h3>
       <p>{stats.topicCount} chuyên đề</p>
       <div className="chapter-card-progress">
         <div><span>Tiến độ</span><strong>{stats.percent}%</strong></div>
@@ -108,17 +110,12 @@ export default function CourseDetailPage({ course, progress, onBack, onOpenChapt
 
   return (
     <main className="course-detail-page">
-      <nav className="breadcrumb" aria-label="Vị trí trang">
-        <button type="button" onClick={onBack}>Kho học liệu</button>
-        <span aria-hidden="true">/</span>
-        <strong>{course.name}</strong>
-      </nav>
       <button type="button" className="back-button" onClick={onBack}>← Tất cả khóa học</button>
 
       <header className="course-detail-header">
         <div className="course-detail-title">
           <span className="course-code-badge">KHÓA {course.id}</span>
-          <h1>{course.name}</h1>
+          <h1>{toSentenceCase(course.name)}</h1>
           <p>Chọn một chương để xem danh sách chuyên đề và tiếp tục lộ trình học của bạn.</p>
         </div>
         <div className="course-detail-stats">
@@ -146,3 +143,4 @@ export default function CourseDetailPage({ course, progress, onBack, onOpenChapt
     </main>
   );
 }
+

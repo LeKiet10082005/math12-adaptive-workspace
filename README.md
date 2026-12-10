@@ -279,6 +279,7 @@ npm install
 **Bước 2:** Tạo file **`frontend/.env`** với nội dung:
 ```env
 VITE_API_URL=http://localhost:5000/api
+VITE_BACKEND_URL=http://localhost:5000
 ```
 
 **Bước 3:** Chạy giao diện Frontend:

@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { toSentenceCase } from "../utils/text.js";
 
 function collectTopics(tree) {
   return tree.flatMap((course) =>
@@ -87,15 +88,10 @@ export default function StudentDashboard({ user, tree, progress, progressLoading
 
   return (
     <div className="dashboard-page">
-      <nav className="progress-breadcrumb" aria-label="Vị trí trang">
-        <button type="button" onClick={onOpenHome}>Kho học liệu</button>
-        <span aria-hidden="true">/</span>
-        <strong>Tổng quan tiến độ</strong>
-      </nav>
       <section className="welcome-row">
         <div>
           <p className="eyebrow">TỔNG QUAN TIẾN ĐỘ HỌC TẬP</p>
-          <h2>Chào {user.fullName}, hôm nay mình học gì nào?</h2>
+          <h1>Chào {user.fullName}, hôm nay mình học gì nào?</h1>
           <p className="muted-copy">Theo dõi tiến độ và tiếp tục hành trình chinh phục Toán 12.</p>
         </div>
       </section>
@@ -106,7 +102,7 @@ export default function StudentDashboard({ user, tree, progress, progressLoading
             <span className="pill pill-light">LỘ TRÌNH CỦA BẠN</span>
             {continueTopic && <span className="continue-course">{continueTopic.courseId} · {continueTopic.chapterId}</span>}
           </div>
-          <h3>{continueTopic ? `${continueTopic.id}: ${continueTopic.name}` : "Chọn một khóa học để bắt đầu"}</h3>
+          <h3>{continueTopic ? `${continueTopic.id}: ${toSentenceCase(continueTopic.name)}` : "Chọn một khóa học để bắt đầu"}</h3>
           <p>{continueTopic ? "Tiếp tục chuyên đề gần nhất hoặc chọn khóa học trong Kho học liệu để bắt đầu." : "Các chuyên đề sẽ xuất hiện khi dữ liệu học liệu được nạp vào hệ thống."}</p>
           <div className="continue-progress">
             <div className="progress-caption">
@@ -129,11 +125,17 @@ export default function StudentDashboard({ user, tree, progress, progressLoading
         </article>
       </section>
 
-      <section className="metric-grid">
-        <MetricCard label="Chuyên đề đã xem" value={viewedCount} detail={`trên ${allTopics.length} chuyên đề`} icon="◉" accent="blue" />
-        <MetricCard label="Bài tập đã nộp" value={submittedCount} detail={`trên ${allTopics.length} chuyên đề`} icon="✓" accent="green" />
-        <MetricCard label="Điểm trung bình" value={averageScore === null ? "—" : `${averageScore}%`} detail={submittedScores.length ? "điểm cao nhất mỗi chuyên đề" : "chưa có bài đã nộp"} icon="↗" accent="violet" />
-        <MetricCard label="Khóa học" value={tree.length} detail="phân hệ đang mở" icon="▤" accent="orange" />
+      <section className="student-overview-section" aria-labelledby="student-overview-title">
+        <div className="dashboard-section-heading">
+          <div><p className="eyebrow">TỔNG QUAN</p><h2 id="student-overview-title">Các chỉ số học tập</h2></div>
+          <span>{allTopics.length} chuyên đề trong lộ trình</span>
+        </div>
+        <div className="metric-grid">
+          <MetricCard label="Chuyên đề đã xem" value={viewedCount} detail={`trên ${allTopics.length} chuyên đề`} icon="◉" accent="blue" />
+          <MetricCard label="Bài tập đã nộp" value={submittedCount} detail={`trên ${allTopics.length} chuyên đề`} icon="✓" accent="green" />
+          <MetricCard label="Điểm trung bình" value={averageScore === null ? "—" : `${averageScore}%`} detail={submittedScores.length ? "điểm cao nhất mỗi chuyên đề" : "chưa có bài đã nộp"} icon="↗" accent="violet" />
+          <MetricCard label="Khóa học" value={tree.length} detail="phân hệ đang mở" icon="▤" accent="orange" />
+        </div>
       </section>
 
       <section className="dashboard-content-grid">
@@ -152,7 +154,7 @@ export default function StudentDashboard({ user, tree, progress, progressLoading
                   <div className="chapter-progress-row" key={chapter.id}>
                     <div className="chapter-progress-meta">
                       <span className="chapter-number">{String(index + 1).padStart(2, "0")}</span>
-                      <span className="chapter-name">{chapter.name}</span>
+                      <span className="chapter-name">{toSentenceCase(chapter.name)}</span>
                       <strong>{chapterProgress}%</strong>
                     </div>
                     <div className="progress-track progress-track-muted"><span style={{ width: `${chapterProgress}%` }} /></div>

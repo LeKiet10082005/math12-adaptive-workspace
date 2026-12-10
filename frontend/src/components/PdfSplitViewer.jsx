@@ -6,21 +6,30 @@ const DOCUMENT_TABS = [
 ];
 
 export function getDocumentUrl(url) {
-  if (!url?.startsWith("/static/")) return url;
+  if (!url) return url;
 
   const backendOrigin = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
-  return new URL(url, backendOrigin).toString();
+  const normalizedUrl = url.startsWith("/storage/")
+    ? `/static/${url.slice("/storage/".length)}`
+    : url;
+
+  if (!normalizedUrl.startsWith("/static/")) return normalizedUrl;
+  return new URL(normalizedUrl, `${backendOrigin.replace(/\/+$/, "")}/`).toString();
 }
 
 export default function PdfSplitViewer({ documents, activeDoc, onSelectDoc, children }) {
   const docsByType = new Map(documents.map((document) => [document.type, document]));
   const activeDocumentUrl = getDocumentUrl(activeDoc?.url);
+  const hasAvailablePdf = documents.some((document) => document.url && !document.locked);
 
   return (
     <section className="workspace-content grid grid-cols-1 lg:grid-cols-12 gap-5 w-full">
-      <div className="pdf-panel lg:col-span-7 min-h-[75vh]">
+      <div className="pdf-panel lg:col-span-7 min-h-[75vh]" aria-labelledby="document-panel-title">
         <div className="pdf-panel-heading">
-          <div><p className="eyebrow">TÀI LIỆU HỌC TẬP</p><h3>Nền tảng & luyện tập</h3></div>
+          <div className="workspace-panel-title">
+            <span className="workspace-panel-number" aria-hidden="true">01</span>
+            <div><p className="eyebrow">ĐỌC TÀI LIỆU</p><h3 id="document-panel-title">Đề bài và đáp án</h3></div>
+          </div>
           <span className="document-count">{documents.length} FILE</span>
         </div>
         <div className="document-tabs" role="tablist" aria-label="Chọn tài liệu">
@@ -48,6 +57,12 @@ export default function PdfSplitViewer({ documents, activeDoc, onSelectDoc, chil
             );
           })}
         </div>
+        {!hasAvailablePdf && (
+          <div className="pdf-notice" role="status">
+            <strong>Chưa có file PDF khả dụng</strong>
+            <span>Kiểm tra đường dẫn tài liệu hoặc liên hệ giáo viên. Đáp án chép tay sẽ xuất hiện sau khi nộp bài.</span>
+          </div>
+        )}
         <div className="pdf-viewer-frame">
           {activeDocumentUrl ? (
             <iframe title={activeDoc.name || "Tài liệu PDF"} src={activeDocumentUrl} />
@@ -55,14 +70,14 @@ export default function PdfSplitViewer({ documents, activeDoc, onSelectDoc, chil
             <div className="pdf-empty-state">
               <span>▤</span>
               <strong>Chọn tài liệu để bắt đầu</strong>
-              <p>Đáp án chép tay sẽ khả dụng sau khi nộp bài tập.</p>
+              <p>{hasAvailablePdf ? "Chọn một trong các tài liệu đang mở để xem PDF." : "Chưa có PDF được cấp cho chuyên đề này."}</p>
             </div>
           )}
         </div>
         {activeDoc && <p className="active-document-name">{activeDoc.name}</p>}
       </div>
 
-      <aside className="answer-panel lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+      <aside className="answer-panel lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 shadow-sm" aria-label="Khu vực làm bài và nộp bài">
         {children}
       </aside>
     </section>

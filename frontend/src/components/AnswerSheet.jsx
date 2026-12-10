@@ -40,6 +40,19 @@ export default function AnswerSheet({ studentId, topicId, sheet, onSubmitted }) 
     return () => window.clearTimeout(timer);
   }, [storageKey, part1, part2, part3]);
 
+  const totalAnswerCount = sheet ? sheet.part1.length + sheet.part2.length * 4 + sheet.part3.length : 0;
+  const answeredCount = sheet
+    ? sheet.part1.filter((questionId) => Boolean(part1[questionId])).length
+      + sheet.part2.reduce((count, questionId) => {
+        const answers = part2[questionId];
+        return count + (Array.isArray(answers)
+          ? answers.slice(0, 4).filter((answer) => typeof answer === "boolean").length
+          : 0);
+      }, 0)
+      + sheet.part3.filter((questionId) => String(part3[questionId] ?? "").trim().length > 0).length
+    : 0;
+  const answeredPercent = totalAnswerCount ? Math.round((answeredCount / totalAnswerCount) * 100) : 0;
+
   if (!sheet) {
     return (
       <div className="answer-empty">
@@ -92,6 +105,7 @@ export default function AnswerSheet({ studentId, topicId, sheet, onSubmitted }) 
   }
 
   async function submit() {
+    if (busy || answeredCount === 0) return;
     setBusy(true);
     setError("");
     try {
@@ -113,18 +127,38 @@ export default function AnswerSheet({ studentId, topicId, sheet, onSubmitted }) 
   }
 
   return (
-    <div className="answer-sheet">
+    <div className="answer-sheet" aria-busy={busy}>
       <div className="answer-sheet-heading">
         <div>
-          <p className="eyebrow">BÀI TẬP VỀ NHÀ</p>
+          <p className="eyebrow">BƯỚC 02 · LÀM BÀI</p>
           <h3>Phiếu trả lời</h3>
         </div>
-        <span className="answer-count">{sheet.part1.length + sheet.part2.length * 4 + sheet.part3.length} ý</span>
+        <span className="answer-count">{totalAnswerCount} ý</span>
       </div>
-      <p className="draft-status"><span className="autosave-dot" />{draftStatus}</p>
-      <button className="button button-quiet clear-draft-button" type="button" onClick={clearDraft}>
-        Xóa toàn bộ bản nháp
-      </button>
+      <div className="answer-sheet-overview">
+        <div className="answer-sheet-overview-top">
+          <p className="draft-status"><span className="autosave-dot" />{draftStatus}</p>
+          <button className="button button-quiet clear-draft-button" type="button" onClick={clearDraft}>
+            Xóa bản nháp
+          </button>
+        </div>
+        <div className="answer-progress">
+          <div className="answer-progress-label">
+            <span>{answeredCount}/{totalAnswerCount} ý đã trả lời</span>
+            <strong>{answeredPercent}%</strong>
+          </div>
+          <div
+            className="answer-progress-track"
+            role="progressbar"
+            aria-label="Tiến độ điền phiếu trả lời"
+            aria-valuemin={0}
+            aria-valuemax={Math.max(totalAnswerCount, 1)}
+            aria-valuenow={answeredCount}
+          >
+            <span style={{ width: `${answeredPercent}%` }} />
+          </div>
+        </div>
+      </div>
 
       {sheet.part1.length > 0 && (
         <section className="answer-section">
@@ -220,21 +254,24 @@ export default function AnswerSheet({ studentId, topicId, sheet, onSubmitted }) 
         </section>
       )}
 
-      {error && <p className="alert alert-error" role="alert">{error}</p>}
-      <button className="button button-primary submit-homework" disabled={busy} onClick={submit}>
-        {busy ? "Đang chấm bài..." : "Nộp bài"} <span aria-hidden="true">→</span>
-      </button>
+      <div className="answer-submit-zone">
+        {error && <p className="alert alert-error" role="alert">{error}</p>}
+        {answeredCount === 0 && !busy && <p className="submission-hint">Hãy trả lời ít nhất một ý trước khi nộp bài.</p>}
+        <button type="button" className="button button-primary submit-homework" disabled={busy || answeredCount === 0} onClick={submit}>
+          {busy ? "Đang chấm bài..." : "Nộp bài"} <span aria-hidden="true">→</span>
+        </button>
 
-      {result && (
-        <div className="submission-result" role="status">
-          <div className="result-check">✓</div>
-          <div>
-            <strong>Đã nộp bài thành công</strong>
-            <p>Điểm: {result.earned}/{result.max} · {result.scorePercent}%</p>
-            <small>Đã hoàn thành {result.completionPercent}% số ý. Đáp án chép tay đã mở khóa.</small>
+        {result && (
+          <div className="submission-result" role="status">
+            <div className="result-check">✓</div>
+            <div>
+              <strong>Đã nộp bài thành công</strong>
+              <p>Điểm: {result.earned}/{result.max} · {result.scorePercent}%</p>
+              <small>Đã hoàn thành {result.completionPercent}% số ý. Đáp án chép tay đã mở khóa.</small>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

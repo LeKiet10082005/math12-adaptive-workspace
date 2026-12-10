@@ -22,8 +22,10 @@ export async function submit(req, res) {
 
   // Ghi lịch sử và cập nhật tiến độ trong cùng transaction để không mất lần nộp.
   const transaction = new sql.Transaction(pool);
-  await transaction.begin();
+  let transactionStarted = false;
   try {
+    await transaction.begin();
+    transactionStarted = true;
     await new sql.Request(transaction)
       .input("s", sql.Int, req.user.id)
       .input("t", sql.VarChar(25), topicId)
@@ -36,7 +38,7 @@ export async function submit(req, res) {
           (StudentID, TopicID, AnswersJson, Score, ScorePercent, SubmittedAt)
         VALUES (@s, @t, @ans, @score, @pct, SYSUTCDATETIME());
 
-        MERGE dbo.StudentProgress AS p
+        MERGE dbo.StudentProgress WITH (HOLDLOCK) AS p
         USING (SELECT @s AS StudentID, @t AS TopicID) AS src
           ON p.StudentID = src.StudentID AND p.TopicID = src.TopicID
         WHEN MATCHED THEN UPDATE SET
@@ -53,8 +55,19 @@ export async function submit(req, res) {
           (src.StudentID, src.TopicID, 1, @completion, @pct, @score, @ans, SYSUTCDATETIME());
       `);
     await transaction.commit();
+    transactionStarted = false;
   } catch (error) {
-    await transaction.rollback();
+    if (transactionStarted) {
+      try {
+        await transaction.rollback();
+      } catch (rollbackError) {
+        throw new AggregateError(
+          [error, rollbackError],
+          "Nộp bài thất bại và transaction rollback cũng gặp lỗi",
+          { cause: error }
+        );
+      }
+    }
     throw error;
   }
 

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { toSentenceCase } from "../utils/text.js";
 
 const FILTERS = [
   { id: "all", label: "Tất cả" },
@@ -35,19 +36,12 @@ export default function ChapterTopicsPage({ course, chapter, progress, onBack, o
 
   return (
     <main className="topic-page chapter-top-spacing">
-      <nav className="breadcrumb" aria-label="Vị trí trang">
-        <button type="button" onClick={onOpenHome}>Kho học liệu</button>
-        <span aria-hidden="true">/</span>
-        <button type="button" onClick={onBack}>{course.name}</button>
-        <span aria-hidden="true">/</span>
-        <strong>{chapter.name}</strong>
-      </nav>
       <button type="button" className="back-button" onClick={onBack}>← Quay lại lộ trình khóa học</button>
 
       <section className="chapter-summary">
         <div>
           <p className="eyebrow">CHƯƠNG {chapter.id}</p>
-          <h1>{chapter.name}</h1>
+          <h1>{toSentenceCase(chapter.name)}</h1>
           <p>{topics.length} chuyên đề · {completed} đã hoàn thành</p>
         </div>
         <div className="chapter-summary-progress">
@@ -59,23 +53,35 @@ export default function ChapterTopicsPage({ course, chapter, progress, onBack, o
       </section>
 
       <section className="topic-list-section" aria-label="Danh sách chuyên đề">
-        <div className="topic-filter-row" role="group" aria-label="Lọc chuyên đề theo trạng thái">
-          {FILTERS.map((item) => {
-            const count = item.id === "all"
-              ? topics.length
-              : topics.filter((topic) => topicStatus(progressMap.get(topic.id)).id === item.id).length;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                className={`filter-chip ${filter === item.id ? "is-selected" : ""}`}
-                aria-pressed={filter === item.id}
-                onClick={() => setFilter(item.id)}
-              >
-                {item.label} <span>{count}</span>
-              </button>
-            );
-          })}
+        <div className="topic-list-heading">
+          <div>
+            <p className="eyebrow">NỘI DUNG CHƯƠNG {chapter.id}</p>
+            <h2>Danh sách chuyên đề</h2>
+            <p>Chọn một chuyên đề để xem học liệu và làm bài.</p>
+          </div>
+          <span className="heading-badge">{filteredTopics.length}/{topics.length} CHUYÊN ĐỀ</span>
+        </div>
+
+        <div className="topic-list-toolbar">
+          <span className="topic-filter-label">Lọc theo tiến độ</span>
+          <div className="topic-filter-row" role="group" aria-label="Lọc chuyên đề theo trạng thái">
+            {FILTERS.map((item) => {
+              const count = item.id === "all"
+                ? topics.length
+                : topics.filter((topic) => topicStatus(progressMap.get(topic.id)).id === item.id).length;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`filter-chip ${filter === item.id ? "is-selected" : ""}`}
+                  aria-pressed={filter === item.id}
+                  onClick={() => setFilter(item.id)}
+                >
+                  {item.label} <span>{count}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="topic-list">
@@ -86,7 +92,7 @@ export default function ChapterTopicsPage({ course, chapter, progress, onBack, o
               <article className="topic-card" key={topic.id}>
                 <div className="topic-card-code">{topic.id}</div>
                 <div className="topic-card-main">
-                  <h2>{topic.name}</h2>
+                  <h2>{toSentenceCase(topic.name)}</h2>
                   <div className="topic-card-meta">
                     <span className="tabular-nums">{item?.viewCount || 0} lượt xem</span>
                     <span className={`topic-status ${status.id}`}>

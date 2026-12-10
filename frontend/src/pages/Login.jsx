@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { authApi, errorMessage } from "../api/client.js";
+import BrandMark from "../components/BrandMark.jsx";
 
 export default function Login({ onLoggedIn }) {
   const [email, setEmail] = useState("");
@@ -28,7 +29,11 @@ export default function Login({ onLoggedIn }) {
       <div className="login-layout">
         <section className="login-intro">
           <div className="login-brand">
-            <span><strong>Lớp Toán 12 Thầy Kiệt</strong><small>KHÔNG GIAN HỌC TẬP CÁ NHÂN</small></span>
+            <BrandMark className="login-brand-icon" />
+            <div className="login-brand-copy">
+              <strong>Lớp Toán 12 – Thầy Kiệt</strong>
+              <small>Không gian học tập cá nhân</small>
+            </div>
           </div>
           <div className="login-intro-copy">
             <p className="eyebrow">HỌC CÓ LỘ TRÌNH · LUYỆN CÓ PHẢN HỒI</p>
@@ -55,7 +60,7 @@ export default function Login({ onLoggedIn }) {
           <span className="login-step">CHÀO MỪNG BẠN TRỞ LẠI</span>
           <h2 id="login-title">Đăng nhập</h2>
           <p className="login-description">Đăng nhập để tiếp tục hành trình học Toán 12.</p>
-          <form onSubmit={submit} className="login-form">
+          <form onSubmit={submit} className="login-form" aria-busy={busy}>
             <label className="login-field">
               <span>Email</span>
               <input
@@ -94,7 +99,7 @@ export default function Login({ onLoggedIn }) {
               </span>
             </label>
             {error && <p className="alert alert-error login-error" role="alert">{error}</p>}
-            <button className="button button-primary login-submit" disabled={busy}>
+            <button type="submit" className="button button-primary login-submit" disabled={busy}>
               {busy ? "Đang đăng nhập..." : "Đăng nhập"} <span aria-hidden="true">→</span>
             </button>
           </form>

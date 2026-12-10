@@ -1,0 +1,245 @@
+import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const projectRoot = path.resolve(here, "../..");
+const screenshotRoot = path.join(projectRoot, "docs", "ui", "screenshots");
+const viewportCases = [
+  { width: 1440, height: 1000 },
+  { width: 1024, height: 900 },
+  { width: 768, height: 1024 },
+  { width: 390, height: 844 },
+];
+
+const fixtureTree = [
+  {
+    id: "K",
+    name: "KIẾN THỨC NỀN TẢNG",
+    chapters: [
+      { id: "KA", name: "ĐẠO HÀM VÀ ỨNG DỤNG TRONG BÀI TOÁN THỰC TIỄN", topics: [
+        { id: "KA1", name: "TÍNH ĐƠN ĐIỆU VÀ CỰC TRỊ CỦA HÀM SỐ" },
+        { id: "KA2", name: "GIÁ TRỊ LỚN NHẤT VÀ GIÁ TRỊ NHỎ NHẤT CỦA HÀM SỐ" },
+        { id: "KA3", name: "ỨNG DỤNG ĐẠO HÀM ĐỂ GIẢI QUYẾT VẤN ĐỀ THỰC TIỄN" },
+      ] },
+      { id: "KB", name: "THỐNG KÊ VÀ CÁC ĐẠI LƯỢNG ĐẶC TRƯNG", topics: [
+        { id: "KB1", name: "KHOẢNG BIẾN THIÊN VÀ KHOẢNG TỨ PHÂN VỊ" },
+        { id: "KB2", name: "PHƯƠNG SAI VÀ ĐỘ LỆCH CHUẨN" },
+      ] },
+      { id: "KC", name: "NGUYÊN HÀM, TÍCH PHÂN VÀ ỨNG DỤNG", topics: [
+        { id: "KC1", name: "NGUYÊN HÀM" },
+        { id: "KC2", name: "TÍCH PHÂN" },
+      ] },
+    ],
+  },
+  { id: "I", name: "CHUYÊN ĐỀ NÂNG CAO", chapters: [
+    { id: "IA", name: "BÀI TOÁN TỐI ƯU HÓA", topics: [{ id: "IA1", name: "CÁC BÀI TOÁN TỐI ƯU HÓA VỀ KINH TẾ" }] },
+  ] },
+  { id: "E", name: "TỔNG ÔN TRỌNG ĐIỂM", chapters: [
+    { id: "EA", name: "TỔNG HỢP KIẾN THỨC", topics: [{ id: "EA1", name: "ÔN TẬP TỔNG HỢP" }] },
+  ] },
+  { id: "T", name: "LUYỆN ĐỀ THỰC CHIẾN", chapters: [
+    { id: "TA", name: "ĐỀ LUYỆN TẬP", topics: [{ id: "TA1", name: "ĐỀ LUYỆN TẬP SỐ 1" }] },
+  ] },
+  { id: "P2", name: "TRỌNG TÂM ĐÚNG / SAI", chapters: [
+    { id: "P2A", name: "CÂU HỎI ĐÚNG / SAI", topics: [{ id: "P2A1", name: "LUYỆN TẬP DẠNG ĐÚNG / SAI" }] },
+  ] },
+  { id: "P3", name: "TRỌNG TÂM TRẢ LỜI NGẮN", chapters: [
+    { id: "P3A", name: "CÂU HỎI TRẢ LỜI NGẮN", topics: [{ id: "P3A1", name: "LUYỆN TẬP TRẢ LỜI NGẮN" }] },
+  ] },
+  { id: "DE_SO", name: "CHỮA ĐỀ TRƯỜNG / SỞ", chapters: [] },
+];
+
+const fixtureProgress = [
+  { topicId: "KA1", submitted: true, viewCount: 5, completionPercent: 100, scorePercent: 90, lastAccessed: "2026-12-02T09:00:00Z" },
+  { topicId: "KA2", submitted: true, viewCount: 3, completionPercent: 100, scorePercent: 80, lastAccessed: "2026-12-03T09:00:00Z" },
+  { topicId: "KA3", submitted: false, viewCount: 2, completionPercent: 40, scorePercent: 0, lastAccessed: "2026-12-04T09:00:00Z" },
+  { topicId: "KB1", submitted: true, viewCount: 4, completionPercent: 100, scorePercent: 75, lastAccessed: "2026-12-05T09:00:00Z" },
+];
+
+const fixtureDocuments = {
+  topic: { id: "KA1", name: fixtureTree[0].chapters[0].topics[0].name },
+  homeworkSubmitted: false,
+  documents: [
+    { type: "nen_tang", name: "Nền tảng", url: null, locked: false },
+    { type: "luyen_tap", name: "Luyện tập", url: null, locked: false },
+    { type: "dap_an_nen_tang", name: "Đáp án nền tảng", url: null, locked: true },
+    { type: "dap_an_luyen_tap", name: "Đáp án luyện tập", url: null, locked: true },
+  ],
+  sheet: { part1: [1, 2], part2: [3], part3: [4] },
+};
+
+const fixtureGroups = [
+  { id: 1, name: "Lớp 12A1" },
+  { id: 2, name: "Lớp 12A2" },
+];
+
+const fixtureAnalytics = [
+  { studentId: 10, fullName: "Nguyễn Minh Anh", classGroup: "Lớp 12A1", viewCount: 5, submitted: true, scorePercent: 90, completionPercent: 100, lastAccessed: "2026-12-05T09:00:00Z" },
+  { studentId: 11, fullName: "Trần Gia Huy", classGroup: "Lớp 12A1", viewCount: 2, submitted: false, scorePercent: 0, completionPercent: 40, lastAccessed: "2026-12-06T10:00:00Z" },
+];
+
+const screens = [
+  { id: "login", route: "/", role: null, ready: ".login-card" },
+  { id: "course-hub", route: "/", role: "student", ready: ".hub-page-heading" },
+  { id: "course-detail", route: "/course/K", role: "student", ready: ".course-detail-header" },
+  { id: "chapter-topics", route: "/chapter/K/KA", role: "student", ready: ".chapter-summary" },
+  { id: "student-workspace", route: "/topic/KA1/K/KA", role: "student", ready: ".workspace-content" },
+  { id: "student-dashboard", route: "/progress", role: "student", ready: ".student-overview-section" },
+  { id: "teacher-dashboard", route: "/class", role: "admin", ready: ".teacher-chart-card" },
+];
+
+async function mockApi(page) {
+  let role = "student";
+  await page.route("http://localhost:5000/api/**", async (route) => {
+    const url = new URL(route.request().url());
+    const pathname = url.pathname.replace(/\/+$/, "");
+    let body;
+    if (pathname.endsWith("/auth/me")) {
+      body = { id: role === "admin" ? 90 : 12, role, fullName: role === "admin" ? "Giáo viên Toán" : "Nguyễn Minh Anh", classGroup: "Lớp 12A1" };
+    } else if (pathname.endsWith("/courses/tree")) {
+      body = fixtureTree;
+    } else if (pathname.endsWith("/student/progress")) {
+      body = fixtureProgress;
+    } else if (pathname.endsWith("/class-groups")) {
+      body = fixtureGroups;
+    } else if (pathname.endsWith("/admin/analytics")) {
+      body = fixtureAnalytics;
+    } else if (pathname.endsWith("/topics/KA1/documents")) {
+      body = fixtureDocuments;
+    } else if (pathname.endsWith("/homework/submit")) {
+      body = { unlocked: true, result: { earned: 1, max: 1, percent: 100 }, progress: { completionPercent: 100, scorePercent: 100 } };
+    } else {
+      return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ message: "Fixture endpoint not found" }) });
+    }
+    return route.fulfill({ contentType: "application/json", body: JSON.stringify(body) });
+  });
+
+  return async (screen, viewport) => {
+    role = screen.role || "student";
+    await page.setViewportSize(viewport);
+    if (!screen.role) {
+      await page.goto(screen.route);
+    } else {
+      await page.goto("/");
+      await page.evaluate((selectedRole) => {
+        localStorage.setItem("token", "playwright-fixture-token");
+        localStorage.setItem("playwright-role", selectedRole);
+      }, role);
+      await page.goto(screen.route);
+    }
+    if (process.env.UI_DEBUG) console.log("SCREEN_READY_DEBUG", screen.id, await page.locator("body").innerText().catch(() => "<no body>"));
+    await page.locator(screen.ready).waitFor();
+    await page.evaluate(() => document.fonts.ready);
+  };
+}
+
+test("captures baseline and final screenshots for each primary screen", async ({ page }) => {
+  test.setTimeout(120_000);
+  const openScreen = await mockApi(page);
+  const phase = process.env.UI_SCREENSHOT_PHASE === "before" ? "before" : "after";
+  const viewports = [viewportCases[0], viewportCases[3]];
+
+  for (const screen of screens) {
+    for (const viewport of viewports) {
+      await openScreen(screen, viewport);
+      const folder = path.join(screenshotRoot, phase);
+      await fs.mkdir(folder, { recursive: true });
+      await page.screenshot({
+        path: path.join(folder, `${screen.id}-${viewport.width}.png`),
+        fullPage: true,
+        animations: "disabled",
+      });
+    }
+  }
+});
+
+test("login brand icon, title and tagline have a readable horizontal lockup", async ({ page }) => {
+  const openScreen = await mockApi(page);
+  await openScreen(screens[0], viewportCases[0]);
+
+  const icon = page.locator(".login-brand-icon");
+  const title = page.locator(".login-brand-copy strong");
+  const tagline = page.locator(".login-brand-copy small");
+  await expect(icon).toBeVisible();
+  await expect(title).toBeVisible();
+  await expect(tagline).toBeVisible();
+  const boxes = await Promise.all([icon, title, tagline].map((locator) => locator.boundingBox()));
+  expect(boxes[0].width).toBeGreaterThanOrEqual(36);
+  expect(boxes[0].width).toBeLessThanOrEqual(56);
+  expect(boxes[1].x).toBeGreaterThanOrEqual(boxes[0].x + boxes[0].width + 8);
+  expect(boxes[1].width).toBeGreaterThanOrEqual(180);
+  expect(boxes[2].y).toBeGreaterThanOrEqual(boxes[1].y + boxes[1].height + 4);
+});
+
+for (const viewport of viewportCases) {
+  test(`no overlap, clipping, or horizontal overflow at ${viewport.width}px`, async ({ page }) => {
+    const openScreen = await mockApi(page);
+    for (const screen of screens) {
+      await openScreen(screen, viewport);
+      const layout = await page.evaluate(() => {
+        const visible = (element) => {
+          const style = getComputedStyle(element);
+          return style.display !== "none" && style.visibility !== "hidden" && Number(style.opacity) !== 0;
+        };
+        const clipping = [...document.querySelectorAll("body *")]
+          .filter((element) => {
+            if (!visible(element) || element.matches("svg, svg *, [aria-hidden='true'], .visually-hidden")) return false;
+            const style = getComputedStyle(element);
+            const allowTooltipTruncation = element.matches(".sidebar-course-name, .sidebar-chapter-link span:last-child")
+              && Boolean(element.closest("[title]"));
+            if (allowTooltipTruncation) return false;
+            return (style.overflowX === "hidden" || style.overflowX === "clip") && element.scrollWidth > element.clientWidth + 2
+              || (style.overflowY === "hidden" || style.overflowY === "clip") && element.scrollHeight > element.clientHeight + 2;
+          })
+          .map((element) => ({ selector: element.className?.baseVal || element.className, text: element.textContent?.trim().slice(0, 80) }));
+        const textRects = [];
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const node = walker.currentNode;
+          if (!node.textContent.trim() || node.parentElement.closest("svg, [aria-hidden='true'], .visually-hidden")) continue;
+          const parent = node.parentElement;
+          if (!parent || !visible(parent)) continue;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          for (const rect of range.getClientRects()) {
+            if (rect.width > 0 && rect.height > 0) textRects.push({ parent, rect: { x: rect.x, y: rect.y, right: rect.right, bottom: rect.bottom }, text: node.textContent.trim().slice(0, 60) });
+          }
+        }
+        const overlaps = [];
+        for (let left = 0; left < textRects.length; left += 1) {
+          for (let right = left + 1; right < textRects.length; right += 1) {
+            const a = textRects[left];
+            const b = textRects[right];
+            if (a.parent === b.parent || a.parent.contains(b.parent) || b.parent.contains(a.parent)) continue;
+            if (Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.x, b.rect.x) > 1
+              && Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.y, b.rect.y) > 1) {
+              overlaps.push({ a: a.text, b: b.text });
+            }
+          }
+        }
+        return {
+          viewportWidth: document.documentElement.clientWidth,
+          pageWidth: document.documentElement.scrollWidth,
+          clipping,
+          overlaps,
+        };
+      });
+      expect(layout.pageWidth, `${screen.id}: horizontal page overflow`).toBeLessThanOrEqual(layout.viewportWidth + 1);
+      expect(layout.clipping, `${screen.id}: clipped text ${JSON.stringify(layout.clipping)}`).toEqual([]);
+      expect(layout.overlaps, `${screen.id}: overlapping text ${JSON.stringify(layout.overlaps)}`).toEqual([]);
+    }
+  });
+}
+
+test("all primary screens have no serious or critical axe violations", async ({ page }) => {
+  const openScreen = await mockApi(page);
+  for (const screen of screens) {
+    await openScreen(screen, viewportCases[0]);
+    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    const severe = results.violations.filter((violation) => ["serious", "critical"].includes(violation.impact));
+    expect(severe, `${screen.id} axe violations: ${JSON.stringify(severe.map(({ id, impact, nodes }) => ({ id, impact, nodes: nodes.map((node) => node.target) })))}`).toEqual([]);
+  }
+});

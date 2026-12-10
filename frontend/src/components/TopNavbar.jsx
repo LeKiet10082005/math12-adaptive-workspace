@@ -1,47 +1,68 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import BrandMark from "./BrandMark.jsx";
+import { toSentenceCase } from "../utils/text.js";
 
 function normalize(value) {
   return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
-function SearchField({ query, setQuery, results, onOpenTopic, className }) {
+function SearchField({ query, setQuery, results, onOpenTopic, inputRef }) {
   return (
-    <label className={`navbar-search ${className}`}>
-      <span aria-hidden="true">⌕</span>
-      <input
-        type="search"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        placeholder="Tìm chuyên đề..."
-        aria-label="Tìm chuyên đề"
-      />
-      {query && (
-        <div className="navbar-search-results">
+    <div className="navbar-search-wrap">
+      <label className="navbar-search" htmlFor="global-topic-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
+        <input
+          id="global-topic-search"
+          ref={inputRef}
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Tìm phân hệ, chương, chuyên đề..."
+          aria-label="Tìm phân hệ, chương hoặc chuyên đề"
+          aria-controls="global-topic-search-results"
+          aria-expanded={Boolean(query.trim())}
+          autoComplete="off"
+        />
+        <kbd aria-hidden="true">Ctrl K</kbd>
+      </label>
+      {query.trim() && (
+        <div id="global-topic-search-results" className="navbar-search-results" role="region" aria-label="Kết quả tìm kiếm">
           {results.map(({ topic, course, chapter }) => (
             <button
               type="button"
-              key={topic.id}
+              key={`${course.id}-${chapter.id}-${topic.id}`}
               onClick={() => {
                 setQuery("");
                 onOpenTopic(topic.id, course.id, chapter.id);
               }}
             >
               <span>{topic.id}</span>
-              <strong>{topic.name}</strong>
-              <small>{course.id} · {chapter.id}</small>
+              <strong>{toSentenceCase(topic.name)}</strong>
+              <small>{course.id} · {toSentenceCase(chapter.name)}</small>
             </button>
           ))}
-          {results.length === 0 && <p>Không tìm thấy chuyên đề phù hợp.</p>}
+          {!results.length && <p>Không tìm thấy nội dung phù hợp.</p>}
         </div>
       )}
-    </label>
+    </div>
   );
 }
 
-export default function TopNavbar({ user, tree, active, onNavigate, onOpenTopic, onLogout }) {
+export default function TopNavbar({
+  tree,
+  user,
+  sidebarExpanded,
+  onToggleSidebar,
+  onNavigateHome,
+  onOpenTopic,
+  onLogout,
+}) {
   const [query, setQuery] = useState("");
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const inputRef = useRef(null);
   const isAdmin = user.role === "admin";
+  const groupName = user.classGroup || (isAdmin ? "ADMIN" : "TOÁN 12");
+
   const results = useMemo(() => {
     const needle = normalize(query.trim());
     if (!needle) return [];
@@ -51,84 +72,82 @@ export default function TopNavbar({ user, tree, active, onNavigate, onOpenTopic,
           .filter((topic) => normalize(`${topic.id} ${topic.name} ${chapter.name} ${course.name}`).includes(needle))
           .map((topic) => ({ topic, course, chapter }))
       )
-    ).slice(0, 7);
+    ).slice(0, 8);
   }, [query, tree]);
 
+  useEffect(() => {
+    const handleShortcut = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setMobileSearchOpen(true);
+        window.requestAnimationFrame(() => inputRef.current?.focus());
+      }
+      if (event.key === "Escape") {
+        setQuery("");
+        setMobileSearchOpen(false);
+        inputRef.current?.blur();
+      }
+    };
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, []);
+
   return (
-    <header className="top-navbar">
+    <header className={`top-navbar ${mobileSearchOpen ? "is-search-open" : ""}`}>
+      <button
+        className="navbar-menu-toggle"
+        type="button"
+        aria-label={sidebarExpanded ? "Thu gọn điều hướng" : "Mở điều hướng"}
+        aria-expanded={sidebarExpanded}
+        onClick={onToggleSidebar}
+      >
+        <span aria-hidden="true">☰</span>
+      </button>
       <button
         className="navbar-brand"
         type="button"
-        onClick={() => onNavigate("home")}
-        aria-label="Về trang kho học liệu"
+        onClick={onNavigateHome}
+        aria-label="EdtechMath12 — Kho học liệu"
       >
-        <span><strong>Toán 12</strong><small>ADAPTIVE WORKSPACE</small></span>
+        <BrandMark className="navbar-brand-mark" />
+        <span className="navbar-brand-copy"><strong>Toán 12</strong><small>EDTECHMATH12</small></span>
       </button>
-
-      <nav className="navbar-tabs" aria-label="Điều hướng chính">
-        <button
-          type="button"
-          className={active === "home" ? "is-active" : ""}
-          aria-current={active === "home" ? "page" : undefined}
-          onClick={() => onNavigate("home")}
-        >
-          Kho học liệu
-        </button>
-        <button
-          type="button"
-          className={active === "progress" ? "is-active" : ""}
-          aria-current={active === "progress" ? "page" : undefined}
-          onClick={() => onNavigate("progress")}
-        >
-          Tổng quan tiến độ
-        </button>
-        {isAdmin && (
-          <button
-            type="button"
-            className={`navbar-admin-tab ${active === "class" ? "is-active" : ""}`}
-            onClick={() => onNavigate("class")}
-          >
-            Quản lý lớp học
-          </button>
-        )}
-      </nav>
 
       <SearchField
         query={query}
         setQuery={setQuery}
         results={results}
-        onOpenTopic={onOpenTopic}
-        className="navbar-search-desktop"
+        onOpenTopic={(...args) => {
+          setMobileSearchOpen(false);
+          onOpenTopic(...args);
+        }}
+        inputRef={inputRef}
       />
       <button
         type="button"
-        className="navbar-search-toggle"
-        aria-label={searchOpen ? "Đóng tìm kiếm" : "Mở tìm kiếm chuyên đề"}
-        aria-expanded={searchOpen}
-        onClick={() => setSearchOpen((open) => !open)}
+        className={`navbar-search-toggle ${mobileSearchOpen ? "is-active" : ""}`}
+        aria-label={mobileSearchOpen ? "Đóng tìm kiếm" : "Mở tìm kiếm chuyên đề"}
+        aria-expanded={mobileSearchOpen}
+        onClick={() => {
+          if (mobileSearchOpen) {
+            setQuery("");
+            setMobileSearchOpen(false);
+            inputRef.current?.blur();
+          } else {
+            setMobileSearchOpen(true);
+            window.requestAnimationFrame(() => inputRef.current?.focus());
+          }
+        }}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
       </button>
-      {searchOpen && (
-        <SearchField
-          query={query}
-          setQuery={setQuery}
-          results={results}
-          onOpenTopic={(...args) => {
-            setSearchOpen(false);
-            onOpenTopic(...args);
-          }}
-          className="navbar-search-mobile"
-        />
-      )}
-
-      <div className="navbar-user">
-        <span className="navbar-avatar">{(user.fullName || "U").slice(0, 1).toUpperCase()}</span>
-        <div>
+      <div className="navbar-user" title={user.fullName}>
+        <span className="navbar-avatar" aria-hidden="true">{(user.fullName || "U").slice(0, 1).toUpperCase()}</span>
+        <div className="navbar-user-copy">
           <strong>{user.fullName}</strong>
-          <small>{user.classGroup || (isAdmin ? "Quản trị viên" : "Học sinh")}</small>
+          <small className={isAdmin ? "user-group admin-group" : "user-group"}>{groupName} · {isAdmin ? "Giáo viên" : "Học sinh"}</small>
         </div>
-        <button type="button" onClick={onLogout} aria-label="Đăng xuất" title="Đăng xuất">⇥</button>
+        <button type="button" onClick={onLogout} aria-label="Đăng xuất" title="Đăng xuất">↪</button>
       </div>
     </header>
   );

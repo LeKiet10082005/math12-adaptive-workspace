@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { authApi, coursesApi, errorMessage, studentApi } from "./api/client.js";
 import TopNavbar from "./components/TopNavbar.jsx";
+import BrandMark from "./components/BrandMark.jsx";
+import { toSentenceCase } from "./utils/text.js";
+import CourseSidebar from "./components/CourseSidebar.jsx";
+import AppBreadcrumbs from "./components/AppBreadcrumbs.jsx";
 import Login from "./pages/Login.jsx";
 import StudentDashboard from "./pages/StudentDashboard.jsx";
 import StudentWorkspace from "./pages/StudentWorkspace.jsx";
@@ -34,12 +38,21 @@ export default function App() {
   const [progressLoading, setProgressLoading] = useState(false);
   const [progressVersion, setProgressVersion] = useState(0);
   const [route, setRoute] = useState(() => parseRoute(window.location.pathname));
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   useEffect(() => {
     const handlePopState = () => setRoute(parseRoute(window.location.pathname));
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
+
+  useEffect(() => {
+    if (route.kind === "topic") {
+      setSidebarCollapsed(true);
+      setMobileSidebarOpen(false);
+    }
+  }, [route.kind]);
 
   useEffect(() => {
     if (!localStorage.getItem("token")) return;
@@ -87,6 +100,19 @@ export default function App() {
     setRoute(parseRoute(path));
   };
 
+  const navigateFromSidebar = (path) => {
+    navigate(path);
+    setMobileSidebarOpen(false);
+  };
+
+  const toggleSidebar = () => {
+    if (window.matchMedia("(max-width: 900px)").matches) {
+      setMobileSidebarOpen((open) => !open);
+    } else {
+      setSidebarCollapsed((collapsed) => !collapsed);
+    }
+  };
+
   const openTopic = (topicId, courseId, chapterId) => {
     const location = `/topic/${encodeURIComponent(topicId)}${courseId && chapterId ? `/${encodeURIComponent(courseId)}/${encodeURIComponent(chapterId)}` : ""}`;
     navigate(location);
@@ -124,82 +150,131 @@ export default function App() {
     navigate("/");
   };
 
-  if (loading) return <p className="p-6 text-slate-500">Đang tải...</p>;
+  if (loading) return (
+    <main className="app-loading-screen" role="status" aria-busy="true">
+      <BrandMark className="loading-mark" />
+      <span>Đang tải không gian học tập...</span>
+    </main>
+  );
   if (!user) return <Login onLoggedIn={setUser} />;
 
   const isAdmin = user.role === "admin";
-  const activeNav = route.kind === "progress" || route.kind === "class" ? route.kind : "home";
+  const breadcrumbs = getBreadcrumbs(route, navigationContext, isAdmin);
 
   return (
     <div className="app-shell">
       <TopNavbar
         tree={tree}
         user={user}
-        active={activeNav}
-        onNavigate={(kind) => navigate(kind === "home" ? "/" : `/${kind}`)}
-        onOpenTopic={openTopic}
+        sidebarExpanded={window.matchMedia("(max-width: 900px)").matches ? mobileSidebarOpen : !sidebarCollapsed}
+        onToggleSidebar={toggleSidebar}
+        onNavigateHome={() => navigateFromSidebar("/")}
+        onOpenTopic={(...args) => {
+          setMobileSidebarOpen(false);
+          openTopic(...args);
+        }}
         onLogout={logout}
       />
-      <div className="app-main w-full min-w-0">
-        {treeError && <p className="alert alert-error route-alert" role="alert">Không tải được cây khóa học: {treeError}</p>}
-        {progressError && <p className="alert alert-error route-alert" role="alert">Không tải được tiến độ học tập: {progressError}</p>}
-
-        {route.kind === "topic" && route.topicId ? (
-          <StudentWorkspace
-            user={user}
-            topicId={route.topicId}
-            course={navigationContext.course}
-            chapter={navigationContext.chapter}
-            previousTopic={previousTopic}
-            nextTopic={nextTopic}
-            onBack={() => navigationContext.chapter
-              ? openChapter(navigationContext.course?.id || route.courseId, navigationContext.chapter.id)
-              : navigate("/")}
-            onOpenTopic={openTopic}
-            onSubmitted={() => setProgressVersion((version) => version + 1)}
-          />
-        ) : route.kind === "chapter" ? (
-          <ChapterTopicsPage
-            course={navigationContext.course}
-            chapter={navigationContext.chapter}
-            progress={progress}
-            onBack={() => navigationContext.course
-              ? navigate(`/course/${encodeURIComponent(navigationContext.course.id)}`)
-              : navigate("/")}
-            onOpenHome={() => navigate("/")}
-            onOpenTopic={openTopic}
-          />
-        ) : route.kind === "course" ? (
-          <CourseDetailPage
-            course={navigationContext.course}
-            progress={progress}
-            onBack={() => navigate("/")}
-            onOpenChapter={openChapter}
-          />
-        ) : route.kind === "progress" ? (
-          isAdmin
-            ? <TeacherDashboard tree={tree} />
-            : <StudentDashboard
-                user={user}
-                tree={tree}
-                progress={progress}
-                progressLoading={progressLoading}
-                onOpenTopic={openTopic}
-                onOpenHome={() => navigate("/")}
-              />
-        ) : route.kind === "class" && isAdmin ? (
-          <TeacherDashboard tree={tree} />
-        ) : (
-          <CourseHubPage
-            tree={tree}
-            progress={progress}
-            onOpenCourse={(courseId) => navigate(`/course/${encodeURIComponent(courseId)}`)}
-            onOpenTopic={openTopic}
-          />
+      <div className={`app-layout ${sidebarCollapsed ? "is-sidebar-collapsed" : ""} ${mobileSidebarOpen ? "is-sidebar-open" : ""}`}>
+        {mobileSidebarOpen && (
+          <button className="sidebar-backdrop" type="button" aria-label="Đóng điều hướng" onClick={() => setMobileSidebarOpen(false)} />
         )}
+        <CourseSidebar
+          tree={tree}
+          route={route}
+          isAdmin={isAdmin}
+          collapsed={sidebarCollapsed}
+          onNavigate={navigateFromSidebar}
+          onOpenCourse={(courseId) => navigateFromSidebar(`/course/${encodeURIComponent(courseId)}`)}
+          onOpenChapter={(courseId, chapterId) => navigateFromSidebar(`/chapter/${encodeURIComponent(courseId)}/${encodeURIComponent(chapterId)}`)}
+        />
+        <main className="app-main w-full min-w-0">
+          <AppBreadcrumbs items={breadcrumbs} onNavigate={navigateFromSidebar} />
+          {treeError && <p className="alert alert-error route-alert" role="alert">Không tải được cây khóa học: {treeError}</p>}
+          {progressError && <p className="alert alert-error route-alert" role="alert">Không tải được tiến độ học tập: {progressError}</p>}
+
+          {route.kind === "topic" && route.topicId ? (
+            <StudentWorkspace
+              user={user}
+              topicId={route.topicId}
+              course={navigationContext.course}
+              chapter={navigationContext.chapter}
+              previousTopic={previousTopic}
+              nextTopic={nextTopic}
+              onBack={() => navigationContext.chapter
+                ? openChapter(navigationContext.course?.id || route.courseId, navigationContext.chapter.id)
+                : navigate("/")}
+              onOpenTopic={openTopic}
+              onSubmitted={() => setProgressVersion((version) => version + 1)}
+            />
+          ) : route.kind === "chapter" ? (
+            <ChapterTopicsPage
+              course={navigationContext.course}
+              chapter={navigationContext.chapter}
+              progress={progress}
+              onBack={() => navigationContext.course
+                ? navigate(`/course/${encodeURIComponent(navigationContext.course.id)}`)
+                : navigate("/")}
+              onOpenHome={() => navigate("/")}
+              onOpenTopic={openTopic}
+            />
+          ) : route.kind === "course" ? (
+            <CourseDetailPage
+              course={navigationContext.course}
+              progress={progress}
+              onBack={() => navigate("/")}
+              onOpenChapter={openChapter}
+            />
+          ) : route.kind === "progress" ? (
+            isAdmin
+              ? <TeacherDashboard tree={tree} />
+              : <StudentDashboard
+                  user={user}
+                  tree={tree}
+                  progress={progress}
+                  progressLoading={progressLoading}
+                  onOpenTopic={openTopic}
+                  onOpenHome={() => navigate("/")}
+                />
+          ) : route.kind === "class" && isAdmin ? (
+            <TeacherDashboard tree={tree} />
+          ) : (
+            <CourseHubPage
+              tree={tree}
+              progress={progress}
+              onOpenCourse={(courseId) => navigate(`/course/${encodeURIComponent(courseId)}`)}
+              onOpenTopic={openTopic}
+            />
+          )}
+        </main>
       </div>
     </div>
   );
+}
+
+function getBreadcrumbs(route, context, isAdmin) {
+  const items = [{ label: "Kho học liệu", path: "/" }];
+  if (route.kind === "progress") return [...items, { label: isAdmin ? "Quản lý lớp" : "Tiến độ học tập" }];
+  if (route.kind === "class") return [...items, { label: "Quản lý lớp" }];
+  if (route.kind === "course") {
+    return [...items, { label: context.course ? `${context.course.id} · ${toSentenceCase(context.course.name)}` : route.courseId }];
+  }
+  if (route.kind === "chapter") {
+    return [
+      ...items,
+      { label: context.course ? `${context.course.id} · ${toSentenceCase(context.course.name)}` : route.courseId, path: `/course/${encodeURIComponent(route.courseId)}` },
+      { label: context.chapter ? `${context.chapter.id} · ${toSentenceCase(context.chapter.name)}` : route.chapterId },
+    ];
+  }
+  if (route.kind === "topic") {
+    return [
+      ...items,
+      ...(context.course ? [{ label: `${context.course.id} · ${toSentenceCase(context.course.name)}`, path: `/course/${encodeURIComponent(context.course.id)}` }] : []),
+      ...(context.chapter ? [{ label: `${context.chapter.id} · ${toSentenceCase(context.chapter.name)}`, path: `/chapter/${encodeURIComponent(context.course?.id || route.courseId)}/${encodeURIComponent(context.chapter.id)}` }] : []),
+      { label: context.topic ? `${context.topic.id} · ${toSentenceCase(context.topic.name)}` : route.topicId },
+    ];
+  }
+  return items;
 }
 
 function parseRoute(pathname) {
