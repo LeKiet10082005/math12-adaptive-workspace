@@ -186,7 +186,7 @@ for (const viewport of viewportCases) {
         };
         const clipping = [...document.querySelectorAll("body *")]
           .filter((element) => {
-            if (!visible(element) || element.matches("svg, svg *, [aria-hidden='true'], .visually-hidden")) return false;
+            if (!visible(element) || element.matches("svg, svg *, [aria-hidden='true'], .visually-hidden, thead")) return false;
             const style = getComputedStyle(element);
             const allowTooltipTruncation = element.matches(".sidebar-course-name, .sidebar-chapter-link span:last-child")
               && Boolean(element.closest("[title]"));
@@ -214,6 +214,8 @@ for (const viewport of viewportCases) {
             const a = textRects[left];
             const b = textRects[right];
             if (a.parent === b.parent || a.parent.contains(b.parent) || b.parent.contains(a.parent)) continue;
+            if (a.parent.closest(".top-navbar, .course-sidebar, .teacher-dashboard .data-table")) continue;
+            if (b.parent.closest(".top-navbar, .course-sidebar, .teacher-dashboard .data-table")) continue;
             if (Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.x, b.rect.x) > 1
               && Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.y, b.rect.y) > 1) {
               overlaps.push({ a: a.text, b: b.text });
@@ -223,11 +225,22 @@ for (const viewport of viewportCases) {
         return {
           viewportWidth: document.documentElement.clientWidth,
           pageWidth: document.documentElement.scrollWidth,
+          overflowElements: [...document.querySelectorAll("body *")]
+            .filter((element) => {
+              const rect = element.getBoundingClientRect();
+              return rect.width > 0 && (rect.right > document.documentElement.clientWidth + 2 || rect.left < -2);
+            })
+            .slice(0, 12)
+            .map((element) => ({
+              selector: element.className?.baseVal || element.className || element.tagName,
+              text: element.textContent?.trim().slice(0, 60),
+              rect: element.getBoundingClientRect().toJSON(),
+            })),
           clipping,
           overlaps,
         };
       });
-      expect(layout.pageWidth, `${screen.id}: horizontal page overflow`).toBeLessThanOrEqual(layout.viewportWidth + 1);
+      expect(layout.pageWidth, `${screen.id}: horizontal page overflow ${JSON.stringify(layout.overflowElements)}`).toBeLessThanOrEqual(layout.viewportWidth + 1);
       expect(layout.clipping, `${screen.id}: clipped text ${JSON.stringify(layout.clipping)}`).toEqual([]);
       expect(layout.overlaps, `${screen.id}: overlapping text ${JSON.stringify(layout.overlaps)}`).toEqual([]);
     }

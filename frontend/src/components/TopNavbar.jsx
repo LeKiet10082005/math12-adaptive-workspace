@@ -19,8 +19,6 @@ function SearchField({ query, setQuery, results, onOpenTopic, inputRef }) {
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Tìm phân hệ, chương, chuyên đề..."
           aria-label="Tìm phân hệ, chương hoặc chuyên đề"
-          aria-controls="global-topic-search-results"
-          aria-expanded={Boolean(query.trim())}
           autoComplete="off"
         />
         <kbd aria-hidden="true">Ctrl K</kbd>
@@ -54,6 +52,7 @@ export default function TopNavbar({
   sidebarExpanded,
   onToggleSidebar,
   onNavigateHome,
+  onNavigate,
   onOpenTopic,
   onLogout,
 }) {
@@ -101,17 +100,22 @@ export default function TopNavbar({
         aria-expanded={sidebarExpanded}
         onClick={onToggleSidebar}
       >
-        <span aria-hidden="true">☰</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
       </button>
       <button
         className="navbar-brand"
         type="button"
         onClick={onNavigateHome}
-        aria-label="EdtechMath12 — Kho học liệu"
       >
         <BrandMark className="navbar-brand-mark" />
         <span className="navbar-brand-copy"><strong>Toán 12</strong><small>EDTECHMATH12</small></span>
       </button>
+
+      <nav className="navbar-pills" aria-label="Điều hướng chính">
+        <button type="button" onClick={onNavigateHome}>Kho học liệu</button>
+        <button type="button" onClick={() => onNavigate(isAdmin ? "/class" : "/progress")}>{isAdmin ? "Quản lý lớp" : "Tiến độ"}</button>
+        <button type="button" onClick={() => onNavigate("/course/T")}>Thi thử</button>
+      </nav>
 
       <SearchField
         query={query}
@@ -147,7 +151,9 @@ export default function TopNavbar({
           <strong>{user.fullName}</strong>
           <small className={isAdmin ? "user-group admin-group" : "user-group"}>{groupName} · {isAdmin ? "Giáo viên" : "Học sinh"}</small>
         </div>
-        <button type="button" onClick={onLogout} aria-label="Đăng xuất" title="Đăng xuất">↪</button>
+        <button type="button" onClick={onLogout} aria-label="Đăng xuất" title="Đăng xuất">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5v14h5M14 8l4 4-4 4M8 12h10" /></svg>
+        </button>
       </div>
     </header>
   );

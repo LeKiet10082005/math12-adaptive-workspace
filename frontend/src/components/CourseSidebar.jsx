@@ -29,7 +29,9 @@ export default function CourseSidebar({
           title={collapsed ? "Kho học liệu" : undefined}
           onClick={() => onNavigate("/")}
         >
-          <span className="sidebar-nav-icon" aria-hidden="true">▤</span><span>Kho học liệu</span>
+          <span className="sidebar-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v4H4zM14 15h6v4h-6z" /></svg>
+          </span><span>Kho học liệu</span>
         </button>
         <button
           type="button"
@@ -57,7 +59,6 @@ export default function CourseSidebar({
                   type="button"
                   className="sidebar-course-link"
                   aria-current={selected && route.kind === "course" ? "page" : undefined}
-                  aria-label={`${course.id} — ${course.name}`}
                   title={`${course.id} · ${course.name}`}
                   onClick={() => {
                     setExpandedCourseId(expanded ? "" : course.id);
@@ -86,7 +87,6 @@ export default function CourseSidebar({
                       type="button"
                       className={`sidebar-chapter-link ${route.chapterId === chapter.id ? "is-active" : ""}`}
                       aria-current={route.kind === "chapter" && route.chapterId === chapter.id ? "page" : undefined}
-                      aria-label={`${course.id} · ${chapter.id} — ${chapter.name}`}
                       title={`${chapter.id} · ${chapter.name}`}
                       key={chapter.id}
                       onClick={() => onOpenChapter(course.id, chapter.id)}

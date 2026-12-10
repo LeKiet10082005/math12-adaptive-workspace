@@ -169,6 +169,7 @@ export default function App() {
         sidebarExpanded={window.matchMedia("(max-width: 900px)").matches ? mobileSidebarOpen : !sidebarCollapsed}
         onToggleSidebar={toggleSidebar}
         onNavigateHome={() => navigateFromSidebar("/")}
+        onNavigate={navigateFromSidebar}
         onOpenTopic={(...args) => {
           setMobileSidebarOpen(false);
           openTopic(...args);

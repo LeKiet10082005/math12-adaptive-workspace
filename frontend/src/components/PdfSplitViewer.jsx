@@ -49,7 +49,9 @@ export default function PdfSplitViewer({ documents, activeDoc, onSelectDoc, chil
                 title={locked ? "Nộp BTVN để mở khóa đáp án chép tay" : document?.name || "Chưa có tài liệu"}
                 onClick={() => document && !locked && onSelectDoc(document)}
               >
-                <span aria-hidden="true">{locked ? "🔒" : tab.icon}</span>
+                <span aria-hidden="true">{locked ? (
+                  <svg className="locked-icon" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 018 0v3" /></svg>
+                ) : tab.icon}</span>
                 <span className="document-tab-label">{tab.label}</span>
                 {locked && <small>Đang khóa · Nộp bài để mở</small>}
                 {!document && <small>Chưa có tài liệu</small>}

@@ -46,7 +46,7 @@ export default function ChapterTopicsPage({ course, chapter, progress, onBack, o
         </div>
         <div className="chapter-summary-progress">
           <strong>{percent}%</strong>
-          <div className="course-progress-track" aria-label={`Tiến độ chương ${percent}%`}>
+          <div className="course-progress-track" role="progressbar" aria-label="Tiến độ chương" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
             <span style={{ width: `${percent}%` }} />
           </div>
         </div>

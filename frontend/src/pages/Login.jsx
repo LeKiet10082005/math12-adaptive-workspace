@@ -26,6 +26,16 @@ export default function Login({ onLoggedIn }) {
 
   return (
     <main className="login-page">
+      <svg className="login-math-art" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g fill="none" stroke="currentColor" strokeWidth="1.2">
+          <path d="M0 690 C260 620 390 760 620 650 S1060 540 1440 620" />
+          <path d="M110 760 V150 M110 760 H740" />
+          <path d="M250 680 L250 570 L340 570 L340 680 Z M250 570 L310 520 L400 520 L340 570 M340 680 L400 630 L400 520" />
+          <path d="M970 220 c110-90 220 30 150 130-70 100-220 100-260 10" />
+          <path d="M900 730 C1000 540 1160 560 1280 340" />
+          <circle cx="1280" cy="340" r="8" fill="currentColor" stroke="none" />
+        </g>
+      </svg>
       <div className="login-layout">
         <section className="login-intro">
           <div className="login-brand">

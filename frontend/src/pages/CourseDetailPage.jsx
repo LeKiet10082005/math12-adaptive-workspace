@@ -123,7 +123,7 @@ export default function CourseDetailPage({ course, progress, onBack, onOpenChapt
           <div><strong>{stats.topicCount}</strong><span>chuyên đề</span></div>
           <div><strong>{stats.percent}%</strong><span>hoàn thành</span></div>
         </div>
-        <div className="course-detail-progress" aria-label={`Tiến độ khóa học ${stats.percent}%`}>
+        <div className="course-detail-progress" role="progressbar" aria-label="Tiến độ khóa học" aria-valuemin={0} aria-valuemax={100} aria-valuenow={stats.percent}>
           <span style={{ width: `${stats.percent}%` }} />
         </div>
       </header>

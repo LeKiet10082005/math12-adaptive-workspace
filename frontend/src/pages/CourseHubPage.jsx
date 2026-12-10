@@ -38,8 +38,9 @@ function courseMetrics(course, progress) {
 
 function CourseCard({ course, progress, onOpenCourse }) {
   const metrics = courseMetrics(course, progress);
+  const upcoming = metrics.topics === 0;
   return (
-    <button className="course-card" type="button" onClick={() => onOpenCourse(course.id)}>
+    <button className={`course-card course-card-${course.id.toLowerCase()} ${upcoming ? "is-upcoming" : ""}`} type="button" onClick={() => onOpenCourse(course.id)}>
       <div className="course-card-top">
         <span className="course-code-badge">KHÓA {course.id}</span>
         <span className="course-count-label">{metrics.chapters} chương · {metrics.topics} chuyên đề</span>
@@ -47,10 +48,12 @@ function CourseCard({ course, progress, onOpenCourse }) {
       <h3>{toSentenceCase(course.name)}</h3>
       <p>{COURSE_DESCRIPTIONS[course.id] || "Khám phá lộ trình học tập và các chuyên đề của khóa học."}</p>
       <div className="course-card-progress">
-        <div><span>Tiến độ khóa học</span><strong>{metrics.percent}%</strong></div>
-        <div className="course-progress-track" aria-label={`Tiến độ khóa học ${metrics.percent}%`}>
+        {upcoming ? <div><span>Nội dung học</span><strong>Sắp ra mắt</strong></div> :
+        <div><span>Tiến độ khóa học</span><strong>{metrics.percent}%</strong></div>}
+        {!upcoming &&
+        <div className="course-progress-track" role="progressbar" aria-label={`Tiến độ khóa học`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={metrics.percent}>
           <span style={{ width: `${metrics.percent}%` }} />
-        </div>
+        </div>}
       </div>
       <span className="course-card-action">Khám phá lộ trình <b aria-hidden="true">→</b></span>
     </button>
@@ -112,7 +115,7 @@ export default function CourseHubPage({ tree, progress, onOpenCourse, onOpenTopi
         </div>
         <div className="continue-banner-progress">
           <div><span>Tiến độ toàn khóa học</span><strong>{overallPercent}%</strong></div>
-          <div className="course-progress-track" aria-label={`Tiến độ toàn khóa học ${overallPercent}%`}>
+          <div className="course-progress-track" role="progressbar" aria-label="Tiến độ toàn khóa học" aria-valuemin={0} aria-valuemax={100} aria-valuenow={overallPercent}>
             <span style={{ width: `${overallPercent}%` }} />
           </div>
         </div>
