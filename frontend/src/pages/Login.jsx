@@ -1,18 +1,19 @@
 import { useState } from "react";
-import { api, errorMessage } from "../api/client.js";
+import { authApi, errorMessage } from "../api/client.js";
 
 export default function Login({ onLoggedIn }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
     setError("");
     try {
-      const { data } = await api.post("/auth/login", { email, password });
+      const { data } = await authApi.login({ email, password });
       localStorage.setItem("token", data.token);
       onLoggedIn(data.user);
     } catch (err) {
@@ -23,23 +24,83 @@ export default function Login({ onLoggedIn }) {
   }
 
   return (
-    <main className="mx-auto mt-24 max-w-sm px-4">
-      <h1 className="mb-1 text-xl font-semibold">Lớp Toán 12 Thầy Kiệt</h1>
-      <p className="mb-6 text-sm text-slate-500">Đăng nhập để vào kho học liệu.</p>
-      <form onSubmit={submit} className="space-y-3">
-        <label className="block text-sm">
-          Email
-          <input className="mt-1 w-full rounded border px-3 py-2" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        </label>
-        <label className="block text-sm">
-          Mật khẩu
-          <input className="mt-1 w-full rounded border px-3 py-2" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-        </label>
-        {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
-        <button className="w-full rounded bg-slate-900 py-2 text-white disabled:opacity-50" disabled={busy}>
-          {busy ? "Đang đăng nhập..." : "Đăng nhập"}
-        </button>
-      </form>
+    <main className="login-page">
+      <div className="login-layout">
+        <section className="login-intro">
+          <div className="login-brand">
+            <span><strong>Lớp Toán 12 Thầy Kiệt</strong><small>KHÔNG GIAN HỌC TẬP CÁ NHÂN</small></span>
+          </div>
+          <div className="login-intro-copy">
+            <p className="eyebrow">HỌC CÓ LỘ TRÌNH · LUYỆN CÓ PHẢN HỒI</p>
+            <h1>Vững kiến thức.<br />Tự tin chinh phục kỳ thi.</h1>
+            <p>Theo dõi tiến độ, học theo chuyên đề và luyện tập ngay trong một không gian tập trung.</p>
+          </div>
+          <div className="login-course-list" aria-label="7 phân hệ khóa học">
+            {[
+              ["K", "Kiến thức nền tảng"],
+              ["I", "Chuyên đề nâng cao"],
+              ["E", "Tổng ôn trọng điểm"],
+              ["T", "Luyện đề thực chiến"],
+              ["P2", "Trọng tâm Đúng / Sai"],
+              ["P3", "Trọng tâm Trả lời ngắn"],
+              ["DE_SO", "Chữa đề Trường / Sở"],
+            ].map(([code, name]) => (
+              <div className="login-course-item" key={code}><span>{code}</span><strong>{name}</strong></div>
+            ))}
+          </div>
+          <p className="login-intro-footnote">Dành cho học sinh Lớp Toán 12</p>
+        </section>
+
+        <section className="login-card" aria-labelledby="login-title">
+          <span className="login-step">CHÀO MỪNG BẠN TRỞ LẠI</span>
+          <h2 id="login-title">Đăng nhập</h2>
+          <p className="login-description">Đăng nhập để tiếp tục hành trình học Toán 12.</p>
+          <form onSubmit={submit} className="login-form">
+            <label className="login-field">
+              <span>Email</span>
+              <input
+                type="email"
+                autoComplete="username"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="tenban@email.com"
+                required
+              />
+            </label>
+            <label className="login-field">
+              <span>Mật khẩu</span>
+              <span className="password-input-wrap">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder="Nhập mật khẩu"
+                  required
+                />
+                <button
+                  className="password-toggle"
+                  type="button"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                  aria-pressed={showPassword}
+                >
+                  {showPassword ? (
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.7a2 2 0 002.7 2.7M9.9 5.2A10.7 10.7 0 0112 5c5.5 0 9 7 9 7a15.7 15.7 0 01-3 3.8M6.2 6.2C3.9 7.8 3 12 3 12s3.5 7 9 7a10.8 10.8 0 004.1-.8" /></svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z" /><circle cx="12" cy="12" r="2.5" /></svg>
+                  )}
+                </button>
+              </span>
+            </label>
+            {error && <p className="alert alert-error login-error" role="alert">{error}</p>}
+            <button className="button button-primary login-submit" disabled={busy}>
+              {busy ? "Đang đăng nhập..." : "Đăng nhập"} <span aria-hidden="true">→</span>
+            </button>
+          </form>
+          <p className="login-help">Gặp khó khăn khi đăng nhập? Hãy liên hệ giáo viên để được hỗ trợ.</p>
+        </section>
+      </div>
     </main>
   );
 }

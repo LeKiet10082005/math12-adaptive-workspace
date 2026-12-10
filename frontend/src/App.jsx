@@ -1,53 +1,222 @@
-import { useEffect, useState } from "react";
-import { api } from "./api/client.js";
+import { useEffect, useMemo, useState } from "react";
+import { authApi, coursesApi, errorMessage, studentApi } from "./api/client.js";
+import TopNavbar from "./components/TopNavbar.jsx";
 import Login from "./pages/Login.jsx";
+import StudentDashboard from "./pages/StudentDashboard.jsx";
 import StudentWorkspace from "./pages/StudentWorkspace.jsx";
 import TeacherDashboard from "./pages/TeacherDashboard.jsx";
+import CourseHubPage from "./pages/CourseHubPage.jsx";
+import CourseDetailPage from "./pages/CourseDetailPage.jsx";
+import ChapterTopicsPage from "./pages/ChapterTopicsPage.jsx";
+
+function withoutComplexNumbers(tree) {
+  const normalize = (value) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  return tree
+    .filter((course) => !normalize(course.name).includes("so phuc"))
+    .map((course) => ({
+      ...course,
+      chapters: course.chapters
+        .filter((chapter) => !normalize(chapter.name).includes("so phuc"))
+        .map((chapter) => ({
+          ...chapter,
+          topics: chapter.topics.filter((topic) => !normalize(topic.name).includes("so phuc")),
+        })),
+    }));
+}
 
 export default function App() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(!!localStorage.getItem("token"));
-  const [tab, setTab] = useState("workspace");
+  const [tree, setTree] = useState([]);
+  const [treeError, setTreeError] = useState("");
+  const [progress, setProgress] = useState([]);
+  const [progressError, setProgressError] = useState("");
+  const [progressLoading, setProgressLoading] = useState(false);
+  const [progressVersion, setProgressVersion] = useState(0);
+  const [route, setRoute] = useState(() => parseRoute(window.location.pathname));
+
+  useEffect(() => {
+    const handlePopState = () => setRoute(parseRoute(window.location.pathname));
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
 
   useEffect(() => {
     if (!localStorage.getItem("token")) return;
-    api.get("/auth/me")
-      .then((r) => setUser(r.data))
+    authApi.me()
+      .then((response) => setUser(response.data))
       .catch(() => localStorage.removeItem("token"))
       .finally(() => setLoading(false));
   }, []);
 
+  useEffect(() => {
+    if (!user) return;
+    coursesApi.tree()
+      .then((response) => {
+        setTree(withoutComplexNumbers(response.data));
+        setTreeError("");
+      })
+      .catch((error) => setTreeError(errorMessage(error)));
+  }, [user]);
+
+  useEffect(() => {
+    if (!user || user.role === "admin") {
+      setProgress([]);
+      setProgressError("");
+      setProgressLoading(false);
+      return;
+    }
+    let active = true;
+    setProgressLoading(true);
+    setProgressError("");
+    studentApi.progress()
+      .then((response) => {
+        if (active) setProgress(response.data);
+      })
+      .catch((error) => {
+        if (active) setProgressError(errorMessage(error));
+      })
+      .finally(() => {
+        if (active) setProgressLoading(false);
+      });
+    return () => { active = false; };
+  }, [user, progressVersion]);
+
+  const navigate = (path) => {
+    if (window.location.pathname !== path) window.history.pushState({}, "", path);
+    setRoute(parseRoute(path));
+  };
+
+  const openTopic = (topicId, courseId, chapterId) => {
+    const location = `/topic/${encodeURIComponent(topicId)}${courseId && chapterId ? `/${encodeURIComponent(courseId)}/${encodeURIComponent(chapterId)}` : ""}`;
+    navigate(location);
+  };
+
+  const openChapter = (courseId, chapterId) => {
+    navigate(`/chapter/${encodeURIComponent(courseId)}/${encodeURIComponent(chapterId)}`);
+  };
+
+  const navigationContext = useMemo(() => {
+    for (const course of tree) {
+      for (const chapter of course.chapters || []) {
+        for (const topic of chapter.topics || []) {
+          if (topic.id === route.topicId) return { course, chapter, topic };
+        }
+      }
+    }
+    if (route.courseId) {
+      const course = tree.find((item) => item.id === route.courseId);
+      const chapter = course?.chapters?.find((item) => item.id === route.chapterId);
+      return { course, chapter };
+    }
+    return {};
+  }, [tree, route]);
+
+  const siblingTopics = useMemo(() => navigationContext.chapter?.topics || [], [navigationContext]);
+  const activeTopicIndex = siblingTopics.findIndex((topic) => topic.id === route.topicId);
+  const previousTopic = activeTopicIndex > 0 ? siblingTopics[activeTopicIndex - 1] : null;
+  const nextTopic = activeTopicIndex >= 0 && activeTopicIndex < siblingTopics.length - 1 ? siblingTopics[activeTopicIndex + 1] : null;
+
   const logout = () => {
     localStorage.removeItem("token");
     setUser(null);
+    setTree([]);
+    navigate("/");
   };
 
   if (loading) return <p className="p-6 text-slate-500">Đang tải...</p>;
   if (!user) return <Login onLoggedIn={setUser} />;
 
   const isAdmin = user.role === "admin";
+  const activeNav = route.kind === "progress" || route.kind === "class" ? route.kind : "home";
+
   return (
-    <div className="min-h-screen">
-      <header className="flex items-center justify-between gap-4 border-b bg-white px-4 py-3">
-        <div className="flex items-center gap-4">
-          <h1 className="font-semibold">Math12 Adaptive Workspace</h1>
-          <nav className="flex gap-1 text-sm">
-            <button className={`rounded px-3 py-1 ${tab === "workspace" ? "bg-slate-900 text-white" : "hover:bg-slate-100"}`} onClick={() => setTab("workspace")}>
-              Học liệu
-            </button>
-            {isAdmin && (
-              <button className={`rounded px-3 py-1 ${tab === "stats" ? "bg-slate-900 text-white" : "hover:bg-slate-100"}`} onClick={() => setTab("stats")}>
-                📊 Thống kê học tập
-              </button>
-            )}
-          </nav>
-        </div>
-        <div className="flex items-center gap-3 text-sm">
-          <span className="text-slate-600">{user.fullName}{user.classGroup ? ` · ${user.classGroup}` : ""}</span>
-          <button className="rounded border px-3 py-1 hover:bg-slate-100" onClick={logout}>Đăng xuất</button>
-        </div>
-      </header>
-      {tab === "stats" && isAdmin ? <TeacherDashboard /> : <StudentWorkspace user={user} />}
+    <div className="app-shell">
+      <TopNavbar
+        tree={tree}
+        user={user}
+        active={activeNav}
+        onNavigate={(kind) => navigate(kind === "home" ? "/" : `/${kind}`)}
+        onOpenTopic={openTopic}
+        onLogout={logout}
+      />
+      <div className="app-main w-full min-w-0">
+        {treeError && <p className="alert alert-error route-alert" role="alert">Không tải được cây khóa học: {treeError}</p>}
+        {progressError && <p className="alert alert-error route-alert" role="alert">Không tải được tiến độ học tập: {progressError}</p>}
+
+        {route.kind === "topic" && route.topicId ? (
+          <StudentWorkspace
+            user={user}
+            topicId={route.topicId}
+            course={navigationContext.course}
+            chapter={navigationContext.chapter}
+            previousTopic={previousTopic}
+            nextTopic={nextTopic}
+            onBack={() => navigationContext.chapter
+              ? openChapter(navigationContext.course?.id || route.courseId, navigationContext.chapter.id)
+              : navigate("/")}
+            onOpenTopic={openTopic}
+            onSubmitted={() => setProgressVersion((version) => version + 1)}
+          />
+        ) : route.kind === "chapter" ? (
+          <ChapterTopicsPage
+            course={navigationContext.course}
+            chapter={navigationContext.chapter}
+            progress={progress}
+            onBack={() => navigationContext.course
+              ? navigate(`/course/${encodeURIComponent(navigationContext.course.id)}`)
+              : navigate("/")}
+            onOpenHome={() => navigate("/")}
+            onOpenTopic={openTopic}
+          />
+        ) : route.kind === "course" ? (
+          <CourseDetailPage
+            course={navigationContext.course}
+            progress={progress}
+            onBack={() => navigate("/")}
+            onOpenChapter={openChapter}
+          />
+        ) : route.kind === "progress" ? (
+          isAdmin
+            ? <TeacherDashboard tree={tree} />
+            : <StudentDashboard
+                user={user}
+                tree={tree}
+                progress={progress}
+                progressLoading={progressLoading}
+                onOpenTopic={openTopic}
+                onOpenHome={() => navigate("/")}
+              />
+        ) : route.kind === "class" && isAdmin ? (
+          <TeacherDashboard tree={tree} />
+        ) : (
+          <CourseHubPage
+            tree={tree}
+            progress={progress}
+            onOpenCourse={(courseId) => navigate(`/course/${encodeURIComponent(courseId)}`)}
+            onOpenTopic={openTopic}
+          />
+        )}
+      </div>
     </div>
   );
+}
+
+function parseRoute(pathname) {
+  const segments = String(pathname || "/").split("/").filter(Boolean).map(decodeURIComponentSafe);
+  if (segments[0] === "courses") return { kind: "home" };
+  if (segments[0] === "progress") return { kind: "progress" };
+  if (segments[0] === "class") return { kind: "class" };
+  if (segments[0] === "chapter" && segments.length >= 3) {
+    return { kind: "chapter", courseId: segments[1], chapterId: segments[2] };
+  }
+  if (segments[0] === "topic" && segments[1]) {
+    return { kind: "topic", topicId: segments[1], courseId: segments[2], chapterId: segments[3] };
+  }
+  if (segments[0] === "course" && segments[1]) return { kind: "course", courseId: segments[1] };
+  return { kind: "home" };
+}
+
+function decodeURIComponentSafe(value) {
+  try { return decodeURIComponent(value); } catch { return value; }
 }

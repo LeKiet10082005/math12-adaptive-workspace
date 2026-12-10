@@ -20,14 +20,14 @@ export async function documents(req, res) {
   const isAdmin = req.user.role === "admin";
   let submitted = isAdmin;
 
-  const topic = await pool.request().input("t", sql.VarChar(20), topicId)
+  const topic = await pool.request().input("t", sql.VarChar(25), topicId)
     .query("SELECT TopicID, TopicName, AnswerKeyJson FROM Topics WHERE TopicID = @t AND IsActive = 1");
   if (!topic.recordset[0]) return res.status(404).json({ message: "Không tìm thấy chuyên đề" });
 
   if (!isAdmin) {
     const prog = await pool.request()
       .input("s", sql.Int, req.user.id)
-      .input("t", sql.VarChar(20), topicId)
+      .input("t", sql.VarChar(25), topicId)
       .query(`MERGE StudentProgress AS p
               USING (SELECT @s AS StudentID, @t AS TopicID) AS src
                  ON p.StudentID = src.StudentID AND p.TopicID = src.TopicID
@@ -38,7 +38,7 @@ export async function documents(req, res) {
     submitted = !!prog.recordset[0].IsHomeworkSubmitted;
   }
 
-  const docs = await pool.request().input("t", sql.VarChar(20), topicId)
+  const docs = await pool.request().input("t", sql.VarChar(25), topicId)
     .query(`SELECT DocumentID, DocType, FileName, FileURL, FileSizeKB
             FROM Documents WHERE TopicID = @t AND IsActive = 1 ORDER BY DocumentID`);
 

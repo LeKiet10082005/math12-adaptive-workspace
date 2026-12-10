@@ -14,7 +14,7 @@ export async function login(req, res) {
             FROM Students s LEFT JOIN ClassGroups g ON g.ClassGroupID = s.ClassGroupID
             WHERE s.Email = @email AND s.IsActive = 1`);
   const user = recordset[0];
-  const ok = user && (await bcrypt.compare(String(password), user.PasswordHash));
+  const ok = user?.PasswordHash && (await bcrypt.compare(String(password), user.PasswordHash));
   if (!ok) return res.status(401).json({ message: "Sai email hoặc mật khẩu" });
 
   const token = jwt.sign(

@@ -10,6 +10,9 @@ Nền tảng EdTech cá nhân hóa được thiết kế và xây dựng dành r
 ![Frontend](https://img.shields.io/badge/Frontend-React_%7C_Vite_%7C_Tailwind-black.svg)
 ![SDLC](https://img.shields.io/badge/SDLC-Agile_%26_Incremental-orange.svg)
 
+> Quy trình phát triển, cổng kiểm soát theo giai đoạn và backlog nền tảng: [Engineering baseline](docs/ENGINEERING_BASELINE.md).
+> Audit hồ sơ thiết kế, sơ đồ Mermaid và phác thảo luồng/màn hình: [Design audit](docs/DESIGN_AUDIT.md) · [UML/System architecture](docs/uml/README.md) · [UI/UX overview](docs/UI_UX_OVERVIEW.md).
+
 ---
 
 ## 📑 Mục lục
@@ -35,13 +38,14 @@ Nền tảng EdTech cá nhân hóa được thiết kế và xây dựng dành r
 Đã cài sẵn **Node.js** và **SQL Server**? Mở **2 terminal** và thực hiện theo thứ tự:
 
 **Bước 0: Khởi tạo Database SQL Server**
-Chạy nhanh 2 file `database/schema.sql` và `database/seed_data.sql` trong SQL Server Management Studio (SSMS) để tạo CSDL `EdtechMath12` cùng dữ liệu mẫu.
+Trong SSMS, chạy `database/schema.sql`, rồi `database/seed_data.sql`. Sau đó vào `backend/`, cài dependencies, cấu hình kết nối SQL Server và chạy `npm run seed:users` để tạo tài khoản demo.
 
 **Terminal 1: Chạy Backend API (Cổng 5000)**
 ```bash
 cd backend
 npm install
-# Tạo file backend/.env (xem mẫu ở mục 7.3) rồi chạy:
+# Tạo backend/.env từ .env.example nếu file chưa tồn tại; xem mục 7.3.
+npm run seed:users
 npm run dev
 ```
 
@@ -63,52 +67,68 @@ Mở trình duyệt truy cập **http://localhost:5173** và đăng nhập bằn
 Trong quá trình trực tiếp biên soạn học liệu bằng LaTeX, giảng dạy và viết lời giải chi tiết trên iPad cho học sinh lớp 12, việc quản lý tài liệu bằng Google Drive tĩnh phát sinh 3 vấn đề lớn:
 1. **Thiếu dữ liệu theo dõi hành vi học tập (Lack of Learning Telemetry):** Giáo viên không biết học sinh nào đã mở thư mục chuyên đề để xem bài, xem bao nhiêu lần và tần suất học tập có đều đặn hay không.
 2. **Không thẩm định được năng lực thực chất & Tình trạng xem đáp án trước (Uncontrolled Solution Access):** File **Đáp án chép tay** nằm chung thư mục với file đề bài khiến nhiều học sinh mở xem lời giải ngay mà không tự đặt bút làm Bài tập về nhà (BTVN).
-3. **Quá tải dung lượng lưu trữ (Storage Bottleneck):** Mỗi tệp PDF **`(Đáp án chép tay)`** xuất từ iPad nặng từ **15 MB – 31 MB/file**, cộng với bản **`(Có gắn bìa)`** nặng **2 MB – 5.2 MB/file**, làm bộ nhớ đám mây nhanh chóng cạn kiệt khi sang giai đoạn chuyên đề nâng cao và luyện đề.
+3. **Quá tải dung lượng lưu trữ (Storage Bottleneck):** Mỗi tệp PDF **`(Đáp án chép tay)`** xuất từ iPad nặng từ **15 MB – 31 MB/file**, làm bộ nhớ đám mây nhanh chóng cạn kiệt khi sang giai đoạn chuyên đề nâng cao và luyện đề.
 
 ### 2.2. Ba nhóm vai trò người dùng trên hệ thống
 
 | Vai trò | Quyền hạn & Chức năng chính |
 | :--- | :--- |
-| **Giáo viên / Quản trị viên (Thầy Kiệt)** | Quản lý cây học liệu động (`Khóa K, I, E, T`), upload & chạy pipeline nén PDF chép tay, cấu hình đáp án chuẩn cho từng chuyên đề, xem Dashboard thống kê lượt xem (`ViewCount`) và tỷ lệ hoàn thành BTVN (`CompletionPercent`) lọc riêng theo lớp **VIP 12** và **PRO 12**. |
-| **Học sinh nhóm VIP 12** | Truy cập toàn bộ cây thư mục khóa học, xem/tải đề bài (`Nền tảng`, `Luyện tập`), làm bài trên giao diện chia đôi màn hình (Split-Screen), nộp đáp án để chấm điểm tự động và **mở khóa file Đáp án chép tay** tương ứng, theo dõi tiến độ cá nhân. |
-| **Học sinh nhóm PRO 12** | Dùng chung toàn bộ cây thư mục học liệu chuẩn hóa như lớp VIP 12, làm BTVN và mở khóa Đáp án chép tay, được thống kê và theo dõi tiến độ theo danh sách lớp PRO 12 riêng biệt. |
+| **Giáo viên / Quản trị viên (Thầy Kiệt)** | Quản lý cây học liệu động gồm 7 phân hệ gốc (`K, I, E, T, P2, P3, DE_SO`), upload & chạy pipeline nén PDF chép tay, cấu hình đáp án chuẩn cho từng chuyên đề, xem Dashboard thống kê lượt xem và các chỉ số hoàn thành/điểm của nhóm học sinh **TOÁN 12**. |
+| **Học sinh nhóm TOÁN 12** | Truy cập cây thư mục khóa học, xem/tải đề bài (`Nền tảng`, `Luyện tập`), làm bài trên giao diện chia đôi màn hình (Split-Screen), nộp đáp án để chấm điểm tự động và **mở khóa file Đáp án chép tay** tương ứng, theo dõi tiến độ cá nhân. |
 
 ---
 
 ## 3. Cấu trúc học liệu & Quy ước mã hóa (Domain Taxonomy)
 
-Hệ thống tổ chức học liệu theo cấu trúc phân cấp 4 tầng: **`Courses` (Khóa học) $\rightarrow$ `Chapters` (Chương/Phân mục) $\rightarrow$ `Topics` (Chuyên đề/Đề thi) $\rightarrow$ `Documents` (Bộ 5 file PDF)**.
+Hệ thống tổ chức học liệu theo cấu trúc phân cấp 4 tầng: **`Courses` (phân hệ gốc) $\rightarrow$ `Chapters` (thư mục con/chương) $\rightarrow$ `Topics` (chuyên đề hoặc đề thi) $\rightarrow$ `Documents` (4 loại học liệu MVP)**.
 
 ```text
 LỚP TOÁN 12 THẦY KIỆT (ROOT WORKSPACE)
-├── 1. KHÓA K: KIẾN THỨC NỀN TẢNG (KA, KB, KC, KD, KE, KF)
-├── 2. KHÓA I: CÁC CHUYÊN ĐỀ NÂNG CAO (IA, IB, IC, ID, IE, IF)
-├── 3. KHÓA E: TỔNG ÔN TRỌNG ĐIỂM
-│   ├── Dự đoán trọng tâm phần II: Đúng sai trong đề thi THPTQG
-│   └── Dự đoán trọng tâm phần III: Trả lời ngắn trong đề thi THPTQG
-└── 4. KHÓA T: LUYỆN ĐỀ THỰC CHIẾN PHÒNG THI
-    ├── Bộ đề thực chiến chuẩn cấu trúc THPTQG
-    └── Chữa đề thi THPTQG các trường - sở
+├── K: KHÓA K: KIẾN THỨC NỀN TẢNG (KA–KF)
+├── I: KHÓA I: CÁC CHUYÊN ĐỀ NÂNG CAO (IA–ID, I_THXS, IE, IF)
+├── E: KHÓA E: TỔNG ÔN TRỌNG ĐIỂM (E1–E7)
+├── T: KHÓA T: LUYỆN ĐỀ THỰC CHIẾN PHÒNG THI (TK1–TK2)
+├── P2: DỰ ĐOÁN TRỌNG TÂM PHẦN II: ĐÚNG SAI TRONG ĐỀ THI THPTQG
+├── P3: DỰ ĐOÁN TRỌNG TÂM PHẦN III: TRẢ LỜI NGẮN TRONG ĐỀ THI THPTQG
+└── DE_SO: CHỮA ĐỀ THI THPTQG CÁC TRƯỜNG - SỞ
 ```
 
-### 3.1. Phân cấp Khóa học & Chương (`Courses` & `Chapters`)
-Mã chương tuân thủ quy tắc **`[Mã Khóa][Ký tự Chương]`**, trong đó `A, B, C, D` thuộc phân môn **Giải tích – Thống kê & Xác suất** và `E, F` thuộc phân môn **Hình học không gian Oxyz**:
+`Courses` chứa đúng 7 phân hệ cấp 1. `E1`–`E7` và `TK1`/`TK2` là `Chapters` trực tiếp; P2, P3 và DE_SO là Courses độc lập. Tên chương được đồng bộ từ `database/sync_drive_taxonomy.sql`.
 
-| Mã Khóa | Tên Khóa học (`CourseName`) | Mã Nhánh | Tên Chương / Chuyên mục (`ChapterName`) | Mã Chuyên đề (`TopicID`) |
-| :--- | :--- | :--- | :--- | :--- |
-| **`K`** | **KHÓA K: KIẾN THỨC NỀN TẢNG** | **`KA`** | Chương 1: Ứng dụng đạo hàm | `KA1` (`Đồng biến, nghịch biến & Cực trị`), `KA2` (`GTLN & GTNN`), `KA3` (`Đường tiệm cận`), `KA4` (`Khảo sát & Vẽ đồ thị`), `KA5` (`Bài toán tối ưu thực tiễn`) |
-| **`K`** | **KHÓA K: KIẾN THỨC NỀN TẢNG** | **`KB`** | Chương 2: Mẫu số liệu ghép nhóm | `KB1` (`Khoảng biến thiên & Tứ phân vị`), `KB2` (`Phương sai & Độ lệch chuẩn`) |
-| **`K`** | **KHÓA K: KIẾN THỨC NỀN TẢNG** | **`KC`** | Chương 3: Nguyên hàm – Tích phân | `KC1` (`Mở đầu Nguyên hàm`), `KC2` (`Mở đầu Tích phân`), `KC3` (`Ứng dụng tính diện tích`), `KC4` (`Ứng dụng tính thể tích`) |
-| **`K`** | **KHÓA K: KIẾN THỨC NỀN TẢNG** | **`KD`** | Chương 4: Xác suất có điều kiện & Bayes | `KD1` (`Xác suất có điều kiện`), `KD2` (`Xác suất toàn phần & Công thức Bayes`) |
-| **`K`** | **KHÓA K: KIẾN THỨC NỀN TẢNG** | **`KE`** | Chương 1 (Hình học): Vectơ trong không gian | `KE1` (`Vectơ & Các phép toán`), `KE2` (`Hệ trục tọa độ`), `KE3` (`Biểu thức tọa độ`) |
-| **`K`** | **KHÓA K: KIẾN THỨC NỀN TẢNG** | **`KF`** | Chương 2 (Hình học): Phương pháp tọa độ Oxyz | `KF1` (`Phương trình mặt phẳng`), `KF2` (`Phương trình đường thẳng`), `KF3` (`Góc trong không gian`), `KF4` (`Phương trình mặt cầu`) |
-| **`I`** | **KHÓA I: CÁC CHUYÊN ĐỀ NÂNG CAO** | **`IA` – `IF`** | Chuyên đề Vận dụng – Vận dụng cao & Thực tế | `IA1`..`IA4` (Tối ưu kinh tế, tốc độ thay đổi, hình học, chuyển động); `IB1`..`IB2`; `IC1`..`IC4` (4 chuyên đề tích phân thực tế); `ID1`... |
-| **`E`** | **KHÓA E: TỔNG ÔN TRỌNG ĐIỂM** | **`E_P2`** | **Dự đoán trọng tâm phần II: Đúng sai trong đề thi THPTQG** | `EP2_01`, `EP2_02`... (Chuyên đề Đúng/Sai trọng điểm) |
-| **`E`** | **KHÓA E: TỔNG ÔN TRỌNG ĐIỂM** | **`E_P3`** | **Dự đoán trọng tâm phần III: Trả lời ngắn trong đề thi THPTQG** | `EP3_01`, `EP3_02`... (Chuyên đề Trả lời ngắn trọng điểm) |
-| **`T`** | **KHÓA T: LUYỆN ĐỀ THỰC CHIẾN** | **`T_DE`** | Bộ đề thực chiến chuẩn cấu trúc phòng thi | `TDE_01`, `TDE_02`... |
-| **`T`** | **KHÓA T: LUYỆN ĐỀ THỰC CHIẾN** | **`T_SO`** | **Chữa đề thi THPTQG các trường – sở** | `TSO_01`, `TSO_02`... (Đề thi thử các Trường/Sở GD&ĐT) |
+### 3.1. Phân cấp `Courses` → `Chapters` → `Topics`
+`CourseID VARCHAR(10)` và `ChapterID VARCHAR(15)` lưu các mã hiện tại, gồm `DE_SO` và `I_THXS`. Các chương lịch sử `E_P2`, `E_P3`, `T_SO` vẫn được giữ để bảo toàn Topic hiện hữu và thuộc các Courses P2, P3, DE_SO. Nhánh `T_DE` lịch sử được giữ nhưng ẩn vì chưa xác định đề thuộc TK1 hay TK2.
 
-### 3.2. Bộ 5 Tệp Học liệu Chuẩn hóa trong mỗi Chuyên đề (`Documents`)
+| Course | Tên Course | ChapterID | Tên Chapter |
+| :--- | :--- | :--- | :--- |
+| K | KHÓA K: KIẾN THỨC NỀN TẢNG | KA | CHƯƠNG 1: ỨNG DỤNG ĐẠO HÀM ĐỂ KHẢO SÁT VÀ VẼ ĐỒ THỊ HÀM SỐ |
+| K | KHÓA K: KIẾN THỨC NỀN TẢNG | KB | CHƯƠNG 2: CÁC SỐ ĐẶC TRƯNG ĐO MỨC ĐỘ PHÂN TÁN CỦA MẪU SỐ LIỆU GHÉP NHÓM |
+| K | KHÓA K: KIẾN THỨC NỀN TẢNG | KC | CHƯƠNG 3: NGUYÊN HÀM - TÍCH PHÂN |
+| K | KHÓA K: KIẾN THỨC NỀN TẢNG | KD | CHƯƠNG 4: XÁC SUẤT CÓ ĐIỀU KIỆN - XÁC SUẤT TOÀN PHẦN VÀ CÔNG THỨC BAYES |
+| K | KHÓA K: KIẾN THỨC NỀN TẢNG | KE | CHƯƠNG 1: VECTƠ VÀ HỆ TRỤC TỌA ĐỘ TRONG KHÔNG GIAN |
+| K | KHÓA K: KIẾN THỨC NỀN TẢNG | KF | CHƯƠNG 2: PHƯƠNG PHÁP TỌA ĐỘ TRONG KHÔNG GIAN |
+| I | KHÓA I: CÁC CHUYÊN ĐỀ NÂNG CAO | IA | CHƯƠNG 1: ỨNG DỤNG ĐẠO HÀM ĐỂ KHẢO SÁT VÀ VẼ ĐỒ THỊ HÀM SỐ |
+| I | KHÓA I: CÁC CHUYÊN ĐỀ NÂNG CAO | IB | CHƯƠNG 2: CÁC SỐ ĐẶC TRƯNG ĐO MỨC ĐỘ PHÂN TÁN CỦA MẪU SỐ LIỆU GHÉP NHÓM |
+| I | KHÓA I: CÁC CHUYÊN ĐỀ NÂNG CAO | IC | CHƯƠNG 3: NGUYÊN HÀM - TÍCH PHÂN |
+| I | KHÓA I: CÁC CHUYÊN ĐỀ NÂNG CAO | ID | CHƯƠNG 4: XÁC SUẤT CÓ ĐIỀU KIỆN - XÁC SUẤT TOÀN PHẦN VÀ CÔNG THỨC BAYES |
+| I | KHÓA I: CÁC CHUYÊN ĐỀ NÂNG CAO | I_THXS | CHINH PHỤC TỔ HỢP & XÁC SUẤT LỚP 10 - 11 |
+| I | KHÓA I: CÁC CHUYÊN ĐỀ NÂNG CAO | IE | CHƯƠNG 1: VECTƠ VÀ HỆ TRỤC TỌA ĐỘ TRONG KHÔNG GIAN |
+| I | KHÓA I: CÁC CHUYÊN ĐỀ NÂNG CAO | IF | CHƯƠNG 2: PHƯƠNG PHÁP TỌA ĐỘ TRONG KHÔNG GIAN |
+| E | KHÓA E: TỔNG ÔN TRỌNG ĐIỂM | E1 | TỔNG ÔN CHƯƠNG 1: HÀM SỐ |
+| E | KHÓA E: TỔNG ÔN TRỌNG ĐIỂM | E2 | TỔNG ÔN CHƯƠNG 2: THỐNG KÊ |
+| E | KHÓA E: TỔNG ÔN TRỌNG ĐIỂM | E3 | TỔNG ÔN GÓC TRONG HÌNH HỌC KHÔNG GIAN CỔ ĐIỂN |
+| E | KHÓA E: TỔNG ÔN TRỌNG ĐIỂM | E4 | TỔNG ÔN KHOẢNG CÁCH TRONG HÌNH HỌC KHÔNG GIAN CỔ ĐIỂN |
+| E | KHÓA E: TỔNG ÔN TRỌNG ĐIỂM | E5 | TỔNG ÔN DÃY SỐ, CẤP SỐ CỘNG & CẤP SỐ NHÂN |
+| E | KHÓA E: TỔNG ÔN TRỌNG ĐIỂM | E6 | TỔNG ÔN LƯỢNG GIÁC |
+| E | KHÓA E: TỔNG ÔN TRỌNG ĐIỂM | E7 | TỔNG ÔN MŨ, LOGARIT |
+| T | KHÓA T: LUYỆN ĐỀ THỰC CHIẾN PHÒNG THI | TK1 | BỘ 10 ĐỀ ÔN THI THPTQG 2027 MỨC 8 - 8,5 ĐIỂM |
+| T | KHÓA T: LUYỆN ĐỀ THỰC CHIẾN PHÒNG THI | TK2 | BỘ 10 ĐỀ ÔN THI THPTQG 2027 MỨC 9 - 9,5 ĐIỂM |
+| P2 | DỰ ĐOÁN TRỌNG TÂM PHẦN II: ĐÚNG SAI TRONG ĐỀ THI THPTQG | E_P2 | Chapter lịch sử, giữ để bảo toàn Topic hiện hữu |
+| P3 | DỰ ĐOÁN TRỌNG TÂM PHẦN III: TRẢ LỜI NGẮN TRONG ĐỀ THI THPTQG | E_P3 | Chapter lịch sử, giữ để bảo toàn Topic hiện hữu |
+| DE_SO | CHỮA ĐỀ THI THPTQG CÁC TRƯỜNG - SỞ | T_SO | Chapter lịch sử, giữ để bảo toàn Topic hiện hữu |
+
+`database/sync_drive_taxonomy.sql` chỉ đồng bộ các Topic đã có tên được xác minh: `IA1` — `CÁC BÀI TOÁN TỐI ƯU HÓA VỀ KINH TẾ` và `IA3` — `CÁC BÀI TOÁN TỐI ƯU HÓA VỀ HÌNH HỌC`; các mã chưa có nguồn được để nguyên.
+
+### 3.2. Bộ 4 Loại Học liệu trong MVP (`Documents`)
 
 | STT | Mã `DocType` | Quy ước tên file gốc | Dung lượng gốc | Cơ chế Truy cập trên Hệ thống |
 | :-: | :--- | :--- | :--- | :--- |
@@ -124,17 +144,18 @@ Mã chương tuân thủ quy tắc **`[Mã Khóa][Ký tự Chương]`**, trong �
 ### 4.1. Vòng đời Phát triển Phần mềm (Software Development Lifecycle)
 Hệ thống được phát triển dài hạn theo mô hình **Incremental Development & Iterative Evolution**, đi qua 4 hoạt động nền tảng:
 1. **Specification (Đặc tả):** Xác định rõ Functional Requirements (Telemetry, Chấm điểm 3 phần THPTQG, Mở khóa có điều kiện) và Verifiable Non-Functional Requirements.
-2. **Design & Implementation (Thiết kế & Hiện thực hóa):** Thiết kế phân tầng (*Layered Architecture*), mô hình hóa UML, xây dựng CSDL `EdtechMath12` và pipeline nén Ghostscript.
-3. **Validation (Kiểm chứng & Thẩm định):** Kiểm thử đơn vị (*Unit Testing*) cho thuật toán chấm điểm và kiểm thử chấp nhận (*UAT*) trực tiếp với học sinh lớp VIP 12 / PRO 12.
+2. **Design & Implementation (Thiết kế & Hiện thực hóa):** Phát triển modular monolith theo module nghiệp vụ, mô hình hóa UML, xây dựng CSDL `EdtechMath12` và pipeline nén Ghostscript.
+3. **Validation (Kiểm chứng & Thẩm định):** Kiểm thử đơn vị (*Unit Testing*) cho thuật toán chấm điểm và kiểm thử chấp nhận (*UAT*) trực tiếp với học sinh lớp TOÁN 12.
 4. **Evolution (Tiến hóa):** Tích hợp cờ xóa mềm (`IsActive`) và `ON UPDATE CASCADE` giúp dễ dàng thay đổi cấu trúc chuyên đề, bổ sung kho đề Trường/Sở qua từng năm học mà không phải viết lại code.
 
 ### 4.2. Đặc tả Yêu cầu Chức năng & Phi chức năng (SRS Summary)
 * **FR1 (Dynamic Taxonomy):** Quản lý và hiển thị động cây học liệu 4 cấp từ SQL Server.
 * **FR2 (Learning Telemetry):** Tự động tăng `ViewCount` và cập nhật `LastAccessed` mỗi khi học sinh mở xem tài liệu.
 * **FR3 (THPTQG Split-Screen Assessment):** Giao diện chia đôi màn hình (Trái: Đề PDF, Phải: Phiếu trả lời) hỗ trợ chấm tự động 3 dạng thức: **Phần I (Trắc nghiệm ABCD)**, **Phần II (Đúng/Sai 4 ý tính điểm lũy tiến: 1 ý = $0.1$, 2 ý = $0.25$, 3 ý = $0.5$, 4 ý = $1.0$)**, và **Phần III (Trả lời ngắn điền số)**.
-* **FR4 (Conditional Unlocking):** Kiểm tra điều kiện tiên quyết (`IsHomeworkSubmitted == 1`) ở tầng Backend API trước khi trả về `FileURL` của file Đáp án chép tay.
+* **FR4 (Conditional Unlocking):** Chỉ mở đáp án sau bài nộp có ít nhất một câu trả lời; cho phép nộp lại và lưu lịch sử từng lần nộp. Backend phải kiểm tra điều kiện trước khi trả về `FileURL`.
+* **FR6 (Adaptive Learning):** MVP khuyến nghị chuyên đề/luyện tập tiếp theo dựa trên điểm và lịch sử làm bài; ngưỡng và cách giải thích khuyến nghị đang được đặc tả.
 * **NFR1 (Space Efficiency):** Nén 100% file PDF chép tay từ 15–31 MB xuống **$\le 5\text{ MB}$/file** ở chế độ `/printer` (giữ nguyên độ nét vector chữ viết tay).
-* **NFR2 (Performance & Security):** Thời gian phản hồi API chấm bài **$< 1.0\text{ giây}$**; ẩn hoàn toàn URL gốc của file Đáp án chép tay trên trình duyệt khi chưa nộp bài.
+* **NFR2 (Performance & Security):** Thời gian phản hồi API chấm bài **$< 1.0\text{ giây}$**; ẩn URL gốc của file Đáp án chép tay cho đến khi bài nộp đủ điều kiện mở khóa.
 
 ---
 
@@ -162,18 +183,19 @@ Hệ thống được phát triển dài hạn theo mô hình **Incremental Deve
     |    Đáp án chép tay KF3   |                          |                         |
 ```
 
-### 5.2. Danh sách 7 Bảng Quan hệ trong SQL Server (`EdtechMath12`)
+### 5.2. Danh sách 8 Bảng Quan hệ trong SQL Server (`EdtechMath12`)
 Toàn bộ dữ liệu được quản lý tập trung tại CSDL **`EdtechMath12`** (khởi tạo bằng `database/schema.sql`):
 
 | Tên Bảng | Khóa chính (PK) | Mô tả nội dung lưu trữ |
 | :--- | :--- | :--- |
-| **`ClassGroups`** | `ClassGroupID` | Phân nhóm lớp học sinh (`VIP 12`, `PRO 12`). |
+| **`ClassGroups`** | `ClassGroupID` | Hai nhóm duy nhất: `ADMIN` cho giáo viên và `TOÁN 12` cho học sinh. |
 | **`Students`** | `StudentID` | Thông tin tài khoản, họ tên, email và nhóm lớp của học sinh. |
-| **`Courses`** | `CourseID` | 4 khóa học chính (`K`, `I`, `E`, `T`) và thứ tự hiển thị. |
-| **`Chapters`** | `ChapterID` | Các chương (`KA`..`KF`, `IA`..`IF`) và chuyên mục (`E_P2`, `E_P3`, `T_DE`, `T_SO`). |
-| **`Topics`** | `TopicID` | Các bài học / chuyên đề cụ thể (`KA1`, `KF3`, `IC3`, `EP2_01`, `TSO_01`...). |
-| **`Documents`** | `DocumentID` | Quản lý bộ 5 file PDF (`nen_tang`, `co_bia`, `luyen_tap`, `dap_an_nen_tang`, `dap_an_luyen_tap`) và `FileURL`. |
-| **`StudentProgress`** | `ProgressID` | Lưu `ViewCount`, `LastAccessed`, cờ `IsHomeworkSubmitted` (0/1) và `CompletionPercent`. |
+| **`Courses`** | `CourseID` | 7 phân hệ gốc (`K`, `I`, `E`, `T`, `P2`, `P3`, `DE_SO`) và thứ tự hiển thị. |
+| **`Chapters`** | `ChapterID` | Các chương Khóa K/I, `E1`..`E7`, `TK1`/`TK2` và các nhánh học liệu của P2/P3/DE_SO. |
+| **`Topics`** | `TopicID` | Các bài học / chuyên đề / đề thi cụ thể (`KA1`, `KF3`, `IC3`, `EP2_01`, `TSO_01`...). |
+| **`Documents`** | `DocumentID` | Quản lý 4 loại PDF MVP (`nen_tang`, `luyen_tap`, `dap_an_nen_tang`, `dap_an_luyen_tap`) và `FileURL`. |
+| **`StudentProgress`** | `ProgressID` | Lưu telemetry, trạng thái nộp, `CompletionPercent`, `ScorePercent` cao nhất và điểm cao nhất theo từng học sinh/chuyên đề. |
+| **`HomeworkSubmissions`** | `SubmissionID` | Lưu từng lần nộp với `AnswersJson`, điểm, `ScorePercent` và thời điểm nộp. |
 
 ---
 
@@ -205,8 +227,13 @@ cd math12-adaptive-workspace
 
 ### 7.2. Khởi tạo Cơ sở dữ liệu SQL Server
 1. Mở **SQL Server Management Studio (SSMS)** và kết nối tới Server của bạn.
-2. Mở file **`database/schema.sql`** và nhấn **Execute (F5)** để tạo Database `EdtechMath12` cùng 7 bảng dữ liệu.
-3. Mở tiếp file **`database/seed_data.sql`** và nhấn **Execute (F5)** để nạp sẵn cây thư mục (`Khóa K, I, E, T`), các chuyên đề (`KA1`..`KF4`, `IC1`..`IC4`, `E_P2`, `E_P3`, `T_SO`) và các tài khoản demo.
+2. Mở `database/schema.sql` và nhấn **Execute (F5)** để tạo database `EdtechMath12` cùng 8 bảng.
+3. Mở `database/seed_data.sql` và nhấn **Execute (F5)** để nạp 7 phân hệ, taxonomy chương/chuyên đề, hai nhóm lớp và dữ liệu mẫu cho `KA1`/`IA1`.
+4. Trong terminal, vào `backend/`, chạy `npm install`, cấu hình kết nối database rồi chạy `npm run seed:users` để tạo tài khoản có mật khẩu bcrypt.
+
+> Với database cũ, hãy backup trước, chạy `database/migrations/20261210_normalize_edtechmath12.sql`, sau đó chạy lại `database/seed_data.sql` và `npm run seed:users` trong `backend/`.
+>
+> `database/sync_drive_taxonomy.sql` là script đồng bộ lại tên cây taxonomy theo Google Drive; `database/merge_IA1.sql` chỉ bổ sung chuyên đề mẫu IA1. Cả hai là tiện ích tùy chọn, không nằm trong luồng cài mới chuẩn.
 
 ### 7.3. Cấu hình & Chạy Backend (Cổng 5000)
 **Bước 1:** Cài đặt thư viện Backend:
@@ -215,7 +242,7 @@ cd backend
 npm install
 ```
 
-**Bước 2:** Tạo file **`backend/.env`** (file này được `.gitignore` bảo vệ, không đưa lên Git) với nội dung:
+**Bước 2:** Nếu `backend/.env` chưa tồn tại, sao chép `.env.example` thành `.env`. Nếu đã có file, cập nhật các giá trị kết nối trong file hiện có để không ghi đè cấu hình cục bộ:
 ```env
 PORT=5000
 CLIENT_URL=http://localhost:5173
@@ -230,7 +257,13 @@ DB_PASSWORD=MatKhauSQLCuaBan123!
 DB_ENCRYPT=false
 ```
 
-**Bước 3:** Khởi động server Backend:
+**Bước 3:** Tạo hoặc cập nhật idempotent các tài khoản demo:
+```bash
+npm run seed:users
+```
+Có thể chạy lại lệnh này; tài khoản được cập nhật theo email ổn định và không xóa tiến độ hay lịch sử nộp bài.
+
+**Bước 4:** Khởi động server Backend:
 ```bash
 npm run dev
 ```
@@ -265,13 +298,15 @@ Script sẽ tự động tìm các file có chữ `"đáp án chép tay"` và n�
 
 ## 8. Tài khoản để thử (Demo Accounts)
 
-Các tài khoản sau được tạo sẵn sau khi chạy `database/seed_data.sql`:
+Các tài khoản sau được tạo sau khi chạy `database/seed_data.sql` và `npm run seed:users`:
 
-| Vai trò | Username / Email | Mật khẩu | Trạng thái dữ liệu mẫu |
-| :--- | :--- | :--- | :--- |
-| **Giáo viên (Admin)** | `thaykiet@math12.local` | `Admin@123456` | Toàn quyền quản trị, xem Dashboard thống kê lớp VIP 12 & PRO 12 |
-| **Học sinh VIP 12** | `vip.hocvien@math12.local` | `Demo@123456` | Đã nộp BTVN bài `KA1` (đã mở khóa đáp án), chưa nộp bài `KF3` |
-| **Học sinh PRO 12** | `pro.hocvien@math12.local` | `Demo@123456` | Mới xem đề `KE1` (`ViewCount = 2`), chưa nộp BTVN bài nào |
+| Username | Email | Role | Nhóm lớp | Mật khẩu đăng nhập |
+| :--- | :--- | :--- | :--- | :--- |
+| `thaykiet` | `thaykiet@math12.local` | `admin` | `ADMIN` | `Admin@123456` |
+| `hocvien.1` | `hocvien.1@math12.local` | `student` | `TOÁN 12` | `Demo@123456` |
+| `hocvien.2` | `hocvien.2@math12.local` | `student` | `TOÁN 12` | `Demo@123456` |
+
+API đăng nhập hiện nhận email và mật khẩu. Tiến độ và lịch sử nộp bắt đầu được ghi khi học sinh sử dụng hệ thống.
 
 ---
 
@@ -279,11 +314,11 @@ Các tài khoản sau được tạo sẵn sau khi chạy `database/seed_data.sq
 
 Thực hiện theo 5 bước sau để kiểm chứng toàn bộ các tính năng cốt lõi của hệ thống:
 
-1. **Trải nghiệm Học sinh (Kiểm tra khóa Đáp án):** Đăng nhập bằng tài khoản `vip.hocvien@math12.local`. Trên cây thư mục bên trái, chọn **Khóa K** $\rightarrow$ **Chương KF (Phương pháp tọa độ trong không gian)** $\rightarrow$ bấm vào chuyên đề **`KF3: Công thức tính góc trong không gian`**. Bạn sẽ thấy file `NỀN TẢNG KF3` và `LUYỆN TẬP KF3` mở sẵn để đọc, nhưng 2 nút **`(Đáp án chép tay)`** đang bị khóa 🔒.
-2. **Làm bài trên giao diện Split-Screen & Mở khóa Đáp án:** Ngay tại màn hình `KF3`, nhìn sang khung **Phiếu trả lời BTVN** bên phải, nhập đáp án cho các câu hỏi (Phần I: Trắc nghiệm, Phần II: Đúng/Sai, Phần III: Trả lời ngắn) rồi bấm **Nộp bài**. Hệ thống sẽ chấm điểm tức thì, hiển thị `% hoàn thành` và lập tức chuyển trạng thái 2 file **`(Đáp án chép tay) KF3`** sang **Đã mở khóa 🔓** để bạn bấm vào xem lời giải viết tay.
-3. **Thử nghiệm Chuyên mục Dự đoán THPTQG & Đề Trường/Sở:** Chuyển sang **Khóa E** $\rightarrow$ mở mục **`Dự đoán trọng tâm phần II: Đúng sai`** hoặc **Khóa T** $\rightarrow$ **`Chữa đề thi THPTQG các trường – sở`** để thử giao diện làm đề thực chiến.
-4. **Kiểm tra Telemetry & Bảng điều khiển Giáo viên:** Đăng xuất và đăng nhập lại bằng tài khoản Giáo viên (`thaykiet@math12.local`), vào tab **📊 Thống kê Học tập**. Lọc theo lớp **`VIP 12`** hoặc **`PRO 12`**, bạn sẽ thấy số lượt xem (`ViewCount`) của chuyên đề `KF3` vừa tăng lên, kèm trạng thái đã nộp bài và điểm số chi tiết của từng học sinh.
-5. **Làm lại từ đầu (Reset tiến độ thử nghiệm):** Nếu muốn khóa lại file đáp án để thử lại từ đầu, chỉ cần chạy câu lệnh `DELETE FROM StudentProgress;` trong SSMS (hoặc bấm nút **Reset Demo** trên trang Admin).
+1. **Trải nghiệm Học sinh (Kiểm tra khóa Đáp án):** Đăng nhập bằng tài khoản `hocvien.1@math12.local`, mở phân hệ **K** → chương **KA** → chuyên đề **`KA1: Tính đơn điệu và cực trị của hàm số`**. Bốn loại tài liệu mẫu hiển thị; hai file đáp án bị khóa trước lần nộp đầu tiên.
+2. **Làm bài & Mở khóa Đáp án:** Tại `KA1`, nhập đáp án ở cả ba phần (Phần I: Trắc nghiệm, Phần II: Đúng/Sai, Phần III: Trả lời ngắn) rồi bấm **Nộp bài**. Bài có ít nhất một câu trả lời sẽ được chấm và mở khóa đáp án; mỗi lần nộp được lưu vào lịch sử. Tỷ lệ hoàn thành và tỷ lệ điểm được theo dõi riêng, điểm cao nhất được giữ trong tiến độ.
+3. **Thử nghiệm các phân hệ độc lập:** Chọn Course **P2** (Dự đoán Đúng/Sai), **P3** (Dự đoán Trả lời ngắn) hoặc **DE_SO** (Chữa đề Trường - Sở); ba mục này nằm ngang hàng với K/I/E/T.
+4. **Kiểm tra Telemetry & Bảng điều khiển Giáo viên:** Đăng xuất và đăng nhập lại bằng tài khoản Giáo viên (`thaykiet@math12.local`), vào tab **📊 Thống kê Học tập**. Lọc nhóm **`TOÁN 12`** để xem lượt truy cập, trạng thái nộp, tỷ lệ hoàn thành và tỷ lệ điểm của học sinh.
+5. **Làm lại từ đầu (Reset tiến độ thử nghiệm):** Nếu muốn xóa lịch sử nộp và tiến độ để thử lại, chạy `DELETE FROM HomeworkSubmissions; DELETE FROM StudentProgress;` trong SSMS.
 
 ---
 
@@ -300,7 +335,7 @@ math12-adaptive-workspace/
 │   └── uml/                         # Sơ đồ Context, Use Case, Sequence, Class/ERD, State
 │
 ├── database/                        # Tầng Cơ sở dữ liệu (SQL Server)
-│   ├── schema.sql                   # Script tạo 7 bảng CSDL EdtechMath12 (có Soft Delete & Cascade)
+│   ├── schema.sql                   # Script tạo 8 bảng CSDL EdtechMath12 (có Soft Delete & Cascade)
 │   └── seed_data.sql                # Dữ liệu mẫu Khóa K, I, E (Đúng/Sai, TLN), T (Đề Trường/Sở)
 │
 ├── scripts/                         # Pipeline Tối ưu hóa Học liệu (Pipe & Filter)
@@ -336,10 +371,10 @@ Gốc API: `http://localhost:5000/api`. Các đường dẫn có ký hiệu 🔒
 
 | Nhóm | Phương thức & Đường dẫn | Mô tả chức năng |
 | :--- | :--- | :--- |
-| **Hệ thống & Xác thực** | `GET /health`<br>`POST /auth/login`<br>🔒 `GET /auth/me` | Kiểm tra trạng thái server & kết nối SQL Server.<br>Đăng nhập học sinh / giáo viên, nhận JWT Token.<br>Lấy thông tin người dùng hiện tại và nhóm lớp (`VIP 12` / `PRO 12`). |
-| **Cây Học liệu & Telemetry** | 🔒 `GET /courses/tree`<br>🔒 `GET /topics/:topicId/documents` | Lấy toàn bộ cây thư mục `Courses` $\rightarrow$ `Chapters` $\rightarrow$ `Topics` đang hoạt động (`IsActive = 1`).<br>Tự động cộng `+1 ViewCount`, kiểm tra `IsHomeworkSubmitted` và trả về danh sách 5 file PDF (ẩn `FileURL` đáp án chép tay nếu chưa nộp BTVN). |
-| **Nộp BTVN & Chấm điểm** | 🔒 `POST /homework/submit`<br>🔒 `GET /student/progress` | Nhận đáp án 3 phần (ABCD, Đúng/Sai, Trả lời ngắn), chấm điểm, cập nhật `IsHomeworkSubmitted = 1` và mở khóa Đáp án chép tay.<br>Xem lịch sử điểm số và tiến độ hoàn thành các chuyên đề của cá nhân. |
-| **Quản trị Giáo viên (Admin)** | 🔒 `GET /admin/analytics`<br>🔒 `POST /admin/topics`<br>🔒 `PUT /admin/documents/:id` | Thống kê lượt xem, danh sách học sinh chưa làm bài lọc theo `ClassGroupID` (`VIP 12` / `PRO 12`) và `TopicID`.<br>Thêm/cập nhật chuyên đề mới hoặc đề thi các Trường/Sở.<br>Cập nhật đường dẫn file PDF sau khi nén. |
+| **Hệ thống & Xác thực** | `GET /health`<br>`POST /auth/login`<br>🔒 `GET /auth/me` | Kiểm tra trạng thái server & kết nối SQL Server.<br>Đăng nhập học sinh / giáo viên, nhận JWT Token.<br>Lấy thông tin người dùng hiện tại và nhóm lớp (`ADMIN` / `TOÁN 12`). |
+| **Cây Học liệu & Telemetry** | 🔒 `GET /courses/tree`<br>🔒 `GET /topics/:topicId/documents` | Lấy toàn bộ cây thư mục `Courses` $\rightarrow$ `Chapters` $\rightarrow$ `Topics` đang hoạt động (`IsActive = 1`).<br>Tự động cộng `+1 ViewCount`, kiểm tra điều kiện mở khóa và trả về 4 loại tài liệu MVP (ẩn `FileURL` đáp án khi chưa đủ điều kiện). |
+| **Nộp BTVN & Chấm điểm** | 🔒 `POST /homework/submit`<br>🔒 `GET /student/progress`<br>🔒 `GET /student/submissions` | Từ chối bài chưa có câu trả lời; chấm bài và lưu từng lần nộp vào `HomeworkSubmissions` trong cùng transaction với cập nhật tiến độ.<br>Tiến độ trả riêng `completionPercent` và `scorePercent`; điểm cao nhất được giữ trong `StudentProgress`. Endpoint submissions trả lịch sử của học sinh hiện tại. |
+| **Quản trị Giáo viên (Admin)** | 🔒 `GET /admin/class-groups`<br>🔒 `GET /admin/analytics`<br>🔒 `POST /admin/topics`<br>🔒 `PUT /admin/documents/:id` | Lấy danh sách nhóm lớp để lọc Dashboard.<br>Thống kê lượt xem, trạng thái nộp và điểm theo `ClassGroupID` / `TopicID`.<br>Thêm/cập nhật chuyên đề mới hoặc đề thi các Trường/Sở.<br>Cập nhật đường dẫn file PDF sau khi nén. |
 
 ---
 
@@ -364,7 +399,7 @@ Gốc API: `http://localhost:5000/api`. Các đường dẫn có ký hiệu 🔒
 **Hướng phát triển trong các chu kỳ (Evolutions) tiếp theo:**
 - **Tích hợp AI Gia sư Toán 12 (RAG Pedagogical Assistant):** Kết nối mô hình ngôn ngữ lớn (LLM) truy xuất trực tiếp từ nguồn file LaTeX `Nền tảng` của từng chuyên đề (`KA1`, `KF3`...) để gợi ý từng bước giải (*Chain-of-Thought*) cho học sinh mà không bịa đặt kiến thức ngoài chương trình.
 - **Đóng dấu Watermark động (Dynamic PDF Watermarking):** Tự động chèn ngầm tên và mã học sinh (`FullName + Username`) vào nền trang PDF `Đáp án chép tay` khi học sinh bấm xem/tải để bảo vệ bản quyền tài liệu.
-- **Phân tích Ma trận Điểm yếu (Adaptive Recommendation):** Tự động gợi ý các phiếu bài tập trong mục *Dự đoán Đúng/Sai (`E_P2`)* và *Dự đoán Trả lời ngắn (`E_P3`)* dựa trên những chuyên đề mà học sinh có tỷ lệ làm đúng thấp.
+- **Phân tích Ma trận Điểm yếu (Adaptive Recommendation):** Tự động gợi ý các phiếu bài tập trong phân hệ *Dự đoán Đúng/Sai (`P2`)* và *Dự đoán Trả lời ngắn (`P3`)* dựa trên những chuyên đề mà học sinh có tỷ lệ làm đúng thấp.
 
 ---
 

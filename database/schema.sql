@@ -1,103 +1,125 @@
-/* =====================================================================
-   EdtechMath12 - schema.sql
-   Chạy trong SSMS (F5). Có thể chạy lại nhiều lần: chỉ tạo bảng nếu chưa có.
-   ===================================================================== */
+﻿-- =====================================================================
+-- EdtechMath12 - SQL Server database schema
+-- Chạy file này trước database/seed_data.sql trên một database trống.
+-- =====================================================================
+
 IF DB_ID(N'EdtechMath12') IS NULL
     CREATE DATABASE EdtechMath12;
 GO
+
 USE EdtechMath12;
 GO
 
-/* 1. Nhóm lớp */
-IF OBJECT_ID(N'dbo.ClassGroups', N'U') IS NULL
 CREATE TABLE dbo.ClassGroups (
-    ClassGroupID INT IDENTITY(1,1) CONSTRAINT PK_ClassGroups PRIMARY KEY,
-    GroupName    NVARCHAR(50) NOT NULL CONSTRAINT UQ_ClassGroups_Name UNIQUE
+    ClassGroupID INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_ClassGroups PRIMARY KEY,
+    GroupName NVARCHAR(50) NOT NULL CONSTRAINT UQ_ClassGroups_Name UNIQUE
 );
 GO
 
-/* 2. Tài khoản (học sinh và giáo viên) */
-IF OBJECT_ID(N'dbo.Students', N'U') IS NULL
 CREATE TABLE dbo.Students (
-    StudentID    INT IDENTITY(1,1) CONSTRAINT PK_Students PRIMARY KEY,
-    FullName     NVARCHAR(100) NOT NULL,
-    Email        NVARCHAR(150) NOT NULL CONSTRAINT UQ_Students_Email UNIQUE,
-    PasswordHash NVARCHAR(200) NOT NULL,
-    Role         VARCHAR(10)   NOT NULL CONSTRAINT DF_Students_Role DEFAULT 'student'
-                 CONSTRAINT CK_Students_Role CHECK (Role IN ('student','admin')),
-    ClassGroupID INT NULL CONSTRAINT FK_Students_ClassGroups
-                 REFERENCES dbo.ClassGroups(ClassGroupID) ON UPDATE CASCADE,
-    IsActive     BIT NOT NULL CONSTRAINT DF_Students_Active DEFAULT 1,
-    CreatedAt    DATETIME2 NOT NULL CONSTRAINT DF_Students_Created DEFAULT SYSUTCDATETIME()
+    StudentID INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Students PRIMARY KEY,
+    Username NVARCHAR(50) NOT NULL CONSTRAINT UQ_Students_Username UNIQUE,
+    FullName NVARCHAR(100) NOT NULL,
+    Email NVARCHAR(150) NULL CONSTRAINT UQ_Students_Email UNIQUE,
+    PasswordHash NVARCHAR(255) NULL,
+    Role VARCHAR(20) NOT NULL CONSTRAINT DF_Students_Role DEFAULT 'student'
+        CONSTRAINT CK_Students_Role CHECK (Role IN ('admin', 'student')),
+    ClassGroupID INT NOT NULL,
+    IsActive BIT NOT NULL CONSTRAINT DF_Students_IsActive DEFAULT 1,
+    CreatedAt DATETIME2(0) NOT NULL CONSTRAINT DF_Students_CreatedAt DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT FK_Students_ClassGroups FOREIGN KEY (ClassGroupID)
+        REFERENCES dbo.ClassGroups(ClassGroupID) ON UPDATE CASCADE
 );
 GO
 
-/* 3. Khóa học: K, I, E, T */
-IF OBJECT_ID(N'dbo.Courses', N'U') IS NULL
 CREATE TABLE dbo.Courses (
-    CourseID     VARCHAR(5) NOT NULL CONSTRAINT PK_Courses PRIMARY KEY,
-    CourseName   NVARCHAR(150) NOT NULL,
-    DisplayOrder INT NOT NULL CONSTRAINT DF_Courses_Order DEFAULT 0,
-    IsActive     BIT NOT NULL CONSTRAINT DF_Courses_Active DEFAULT 1
+    CourseID VARCHAR(10) NOT NULL CONSTRAINT PK_Courses PRIMARY KEY,
+    CourseName NVARCHAR(150) NOT NULL,
+    Description NVARCHAR(MAX) NULL,
+    DisplayOrder INT NOT NULL CONSTRAINT DF_Courses_DisplayOrder DEFAULT 1,
+    IsActive BIT NOT NULL CONSTRAINT DF_Courses_IsActive DEFAULT 1
 );
 GO
 
-/* 4. Chương / chuyên mục: KA..KF, IA..IF, E_P2, E_P3, T_DE, T_SO */
-IF OBJECT_ID(N'dbo.Chapters', N'U') IS NULL
 CREATE TABLE dbo.Chapters (
-    ChapterID    VARCHAR(10) NOT NULL CONSTRAINT PK_Chapters PRIMARY KEY,
-    CourseID     VARCHAR(5)  NOT NULL CONSTRAINT FK_Chapters_Courses
-                 REFERENCES dbo.Courses(CourseID) ON UPDATE CASCADE,
-    ChapterName  NVARCHAR(250) NOT NULL,
-    DisplayOrder INT NOT NULL CONSTRAINT DF_Chapters_Order DEFAULT 0,
-    IsActive     BIT NOT NULL CONSTRAINT DF_Chapters_Active DEFAULT 1
+    ChapterID VARCHAR(15) NOT NULL CONSTRAINT PK_Chapters PRIMARY KEY,
+    CourseID VARCHAR(10) NOT NULL,
+    ChapterName NVARCHAR(250) NOT NULL,
+    DisplayOrder INT NOT NULL CONSTRAINT DF_Chapters_DisplayOrder DEFAULT 1,
+    IsActive BIT NOT NULL CONSTRAINT DF_Chapters_IsActive DEFAULT 1,
+    CONSTRAINT FK_Chapters_Courses FOREIGN KEY (CourseID)
+        REFERENCES dbo.Courses(CourseID) ON UPDATE CASCADE
 );
 GO
 
-/* 5. Chuyên đề / đề thi: KA1, KF3, EP2_01, TSO_01... */
-IF OBJECT_ID(N'dbo.Topics', N'U') IS NULL
 CREATE TABLE dbo.Topics (
-    TopicID       VARCHAR(20) NOT NULL CONSTRAINT PK_Topics PRIMARY KEY,
-    ChapterID     VARCHAR(10) NOT NULL CONSTRAINT FK_Topics_Chapters
-                  REFERENCES dbo.Chapters(ChapterID) ON UPDATE CASCADE,
-    TopicName     NVARCHAR(250) NOT NULL,
-    DisplayOrder  INT NOT NULL CONSTRAINT DF_Topics_Order DEFAULT 0,
-    AnswerKeyJson NVARCHAR(MAX) NULL,  -- đáp án chuẩn để chấm, xem backend/src/services/grading.js
-    IsActive      BIT NOT NULL CONSTRAINT DF_Topics_Active DEFAULT 1
+    TopicID VARCHAR(25) NOT NULL CONSTRAINT PK_Topics PRIMARY KEY,
+    ChapterID VARCHAR(15) NOT NULL,
+    TopicName NVARCHAR(250) NOT NULL,
+    DisplayOrder INT NOT NULL CONSTRAINT DF_Topics_DisplayOrder DEFAULT 1,
+    AnswerKeyJson NVARCHAR(MAX) NULL,
+    IsActive BIT NOT NULL CONSTRAINT DF_Topics_IsActive DEFAULT 1,
+    CONSTRAINT FK_Topics_Chapters FOREIGN KEY (ChapterID)
+        REFERENCES dbo.Chapters(ChapterID) ON UPDATE CASCADE
 );
 GO
 
-/* 6. Tệp PDF của mỗi chuyên đề */
-IF OBJECT_ID(N'dbo.Documents', N'U') IS NULL
 CREATE TABLE dbo.Documents (
-    DocumentID INT IDENTITY(1,1) CONSTRAINT PK_Documents PRIMARY KEY,
-    TopicID    VARCHAR(20) NOT NULL CONSTRAINT FK_Documents_Topics
-               REFERENCES dbo.Topics(TopicID) ON UPDATE CASCADE,
-    DocType    VARCHAR(30) NOT NULL
-               CONSTRAINT CK_Documents_Type CHECK (DocType IN
-               ('nen_tang','co_bia','luyen_tap','dap_an_nen_tang','dap_an_luyen_tap')),
-    FileName   NVARCHAR(300) NOT NULL,
-    FileURL    NVARCHAR(600) NOT NULL,
+    DocumentID INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Documents PRIMARY KEY,
+    TopicID VARCHAR(25) NOT NULL,
+    DocType VARCHAR(30) NOT NULL,
+    FileName NVARCHAR(300) NOT NULL,
+    FileURL NVARCHAR(600) NOT NULL,
     FileSizeKB INT NULL,
-    IsActive   BIT NOT NULL CONSTRAINT DF_Documents_Active DEFAULT 1
+    IsActive BIT NOT NULL CONSTRAINT DF_Documents_IsActive DEFAULT 1,
+    UpdatedAt DATETIME2(0) NOT NULL CONSTRAINT DF_Documents_UpdatedAt DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT CK_Documents_DocType CHECK (DocType IN (
+        'nen_tang', 'luyen_tap', 'dap_an_nen_tang', 'dap_an_luyen_tap'
+    )),
+    CONSTRAINT FK_Documents_Topics FOREIGN KEY (TopicID)
+        REFERENCES dbo.Topics(TopicID) ON UPDATE CASCADE
 );
 GO
 
-/* 7. Tiến độ học: telemetry + trạng thái nộp BTVN */
-IF OBJECT_ID(N'dbo.StudentProgress', N'U') IS NULL
 CREATE TABLE dbo.StudentProgress (
-    ProgressID          INT IDENTITY(1,1) CONSTRAINT PK_StudentProgress PRIMARY KEY,
-    StudentID           INT NOT NULL CONSTRAINT FK_Progress_Students
-                        REFERENCES dbo.Students(StudentID) ON DELETE CASCADE,
-    TopicID             VARCHAR(20) NOT NULL CONSTRAINT FK_Progress_Topics
-                        REFERENCES dbo.Topics(TopicID) ON UPDATE CASCADE,
-    ViewCount           INT NOT NULL CONSTRAINT DF_Progress_Views DEFAULT 0,
-    LastAccessed        DATETIME2 NULL,
-    IsHomeworkSubmitted BIT NOT NULL CONSTRAINT DF_Progress_Submitted DEFAULT 0,
-    CompletionPercent   DECIMAL(5,2) NOT NULL CONSTRAINT DF_Progress_Pct DEFAULT 0,
-    Score               DECIMAL(6,2) NULL,
-    SubmittedAnswers    NVARCHAR(MAX) NULL,
-    SubmittedAt         DATETIME2 NULL,
-    CONSTRAINT UQ_Progress_StudentTopic UNIQUE (StudentID, TopicID)
+    ProgressID INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_StudentProgress PRIMARY KEY,
+    StudentID INT NOT NULL,
+    TopicID VARCHAR(25) NOT NULL,
+    ViewCount INT NOT NULL CONSTRAINT DF_StudentProgress_ViewCount DEFAULT 0,
+    LastAccessed DATETIME2(0) NOT NULL CONSTRAINT DF_StudentProgress_LastAccessed DEFAULT SYSUTCDATETIME(),
+    IsHomeworkSubmitted BIT NOT NULL CONSTRAINT DF_StudentProgress_IsHomeworkSubmitted DEFAULT 0,
+    CompletionPercent DECIMAL(5,2) NOT NULL CONSTRAINT DF_StudentProgress_CompletionPercent DEFAULT 0,
+    ScorePercent DECIMAL(5,2) NOT NULL CONSTRAINT DF_StudentProgress_ScorePercent DEFAULT 0,
+    Score DECIMAL(6,2) NULL,
+    SubmittedAnswers NVARCHAR(MAX) NULL,
+    SubmittedAt DATETIME2(0) NULL,
+    CONSTRAINT UQ_StudentProgress_StudentTopic UNIQUE (StudentID, TopicID),
+    CONSTRAINT FK_StudentProgress_Students FOREIGN KEY (StudentID)
+        REFERENCES dbo.Students(StudentID) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT FK_StudentProgress_Topics FOREIGN KEY (TopicID)
+        REFERENCES dbo.Topics(TopicID) ON UPDATE CASCADE
 );
+GO
+
+CREATE TABLE dbo.HomeworkSubmissions (
+    SubmissionID INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_HomeworkSubmissions PRIMARY KEY,
+    StudentID INT NOT NULL,
+    TopicID VARCHAR(25) NOT NULL,
+    AnswersJson NVARCHAR(MAX) NOT NULL,
+    Score DECIMAL(6,2) NOT NULL,
+    ScorePercent DECIMAL(5,2) NOT NULL,
+    SubmittedAt DATETIME2(0) NOT NULL CONSTRAINT DF_HomeworkSubmissions_SubmittedAt DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT FK_HomeworkSubmissions_Students FOREIGN KEY (StudentID)
+        REFERENCES dbo.Students(StudentID) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT FK_HomeworkSubmissions_Topics FOREIGN KEY (TopicID)
+        REFERENCES dbo.Topics(TopicID) ON UPDATE CASCADE
+);
+GO
+
+CREATE INDEX IX_StudentProgress_Lookup
+    ON dbo.StudentProgress(StudentID, TopicID, IsHomeworkSubmitted);
+GO
+
+CREATE INDEX IX_HomeworkSubmissions_StudentTopic_SubmittedAt
+    ON dbo.HomeworkSubmissions(StudentID, TopicID, SubmittedAt DESC);
 GO

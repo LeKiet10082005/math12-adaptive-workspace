@@ -1,45 +1,83 @@
-/**
- * Tạo 3 tài khoản demo (mục 8 README) và tiến độ mẫu. Chạy sau database/seed_data.sql:
- *   npm run seed:users
- */
+/** Seed demo users after database/seed_data.sql; reruns update by stable email. */
 import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { getPool, sql } from "../config/db.js";
 
 const USERS = [
-  { name: "Thầy Kiệt", email: "thaykiet@math12.local", password: "Admin@123456", role: "admin", group: null },
-  { name: "Học viên VIP", email: "vip.hocvien@math12.local", password: "Demo@123456", role: "student", group: "VIP 12" },
-  { name: "Học viên PRO", email: "pro.hocvien@math12.local", password: "Demo@123456", role: "student", group: "PRO 12" },
+  {
+    username: "thaykiet",
+    name: "Thầy Lê Phan Tuấn Kiệt",
+    email: "thaykiet@math12.local",
+    password: "Admin@123456",
+    role: "admin",
+    group: "ADMIN",
+  },
+  {
+    username: "hocvien.1",
+    name: "Học viên Toán 12 - 01",
+    email: "hocvien.1@math12.local",
+    password: "Demo@123456",
+    role: "student",
+    group: "TOÁN 12",
+  },
+  {
+    username: "hocvien.2",
+    name: "Học viên Toán 12 - 02",
+    email: "hocvien.2@math12.local",
+    password: "Demo@123456",
+    role: "student",
+    group: "TOÁN 12",
+  },
 ];
 
 const pool = await getPool();
 
-for (const u of USERS) {
-  const hash = await bcrypt.hash(u.password, 10);
-  await pool.request()
-    .input("name", sql.NVarChar(100), u.name)
-    .input("email", sql.NVarChar(150), u.email)
-    .input("hash", sql.NVarChar(200), hash)
-    .input("role", sql.VarChar(10), u.role)
-    .input("group", sql.NVarChar(50), u.group)
-    .query(`MERGE Students AS t
-            USING (SELECT @email AS Email) AS s ON t.Email = s.Email
-            WHEN MATCHED THEN UPDATE SET PasswordHash = @hash, FullName = @name, Role = @role,
-                 ClassGroupID = (SELECT ClassGroupID FROM ClassGroups WHERE GroupName = @group)
-            WHEN NOT MATCHED THEN INSERT (FullName, Email, PasswordHash, Role, ClassGroupID)
-                 VALUES (@name, @email, @hash, @role, (SELECT ClassGroupID FROM ClassGroups WHERE GroupName = @group));`);
+try {
+  const groupCheck = await pool.request().query(`
+    SELECT GroupName FROM dbo.ClassGroups
+    WHERE GroupName IN (N'ADMIN', N'TOÁN 12');
+  `);
+  const existingGroups = new Set(groupCheck.recordset.map((row) => row.GroupName));
+  for (const groupName of ["ADMIN", "TOÁN 12"]) {
+    if (!existingGroups.has(groupName)) {
+      throw new Error(`Thiếu nhóm ${groupName}; hãy chạy database/seed_data.sql trước.`);
+    }
+  }
+
+  for (const user of USERS) {
+    const hash = await bcrypt.hash(user.password, 10);
+    await pool
+      .request()
+      .input("username", sql.NVarChar(50), user.username)
+      .input("name", sql.NVarChar(100), user.name)
+      .input("email", sql.NVarChar(150), user.email)
+      .input("hash", sql.NVarChar(255), hash)
+      .input("role", sql.VarChar(20), user.role)
+      .input("group", sql.NVarChar(50), user.group)
+      .query(`
+        MERGE dbo.Students AS target
+        USING (
+          SELECT @username AS Username, @name AS FullName, @email AS Email,
+                 @hash AS PasswordHash, @role AS Role,
+                 (SELECT ClassGroupID FROM dbo.ClassGroups WHERE GroupName = @group) AS ClassGroupID
+        ) AS source
+          ON target.Email = source.Email
+        WHEN MATCHED THEN UPDATE SET
+          Username = source.Username,
+          FullName = source.FullName,
+          PasswordHash = source.PasswordHash,
+          Role = source.Role,
+          ClassGroupID = source.ClassGroupID,
+          IsActive = 1
+        WHEN NOT MATCHED THEN INSERT
+          (Username, FullName, Email, PasswordHash, Role, ClassGroupID, IsActive)
+        VALUES
+          (source.Username, source.FullName, source.Email, source.PasswordHash,
+           source.Role, source.ClassGroupID, 1);
+      `);
+  }
+
+  console.log("Đã tạo hoặc cập nhật 3 tài khoản demo.");
+} finally {
+  await pool.close();
 }
-
-// Tiến độ mẫu: VIP đã nộp KA1; PRO mới xem KE1 hai lần.
-await pool.request().query(`
-  DELETE p FROM StudentProgress p JOIN Students s ON s.StudentID = p.StudentID
-  WHERE s.Email IN ('vip.hocvien@math12.local','pro.hocvien@math12.local');
-
-  INSERT INTO StudentProgress (StudentID, TopicID, ViewCount, LastAccessed, IsHomeworkSubmitted, CompletionPercent, SubmittedAt)
-  SELECT StudentID, 'KA1', 3, SYSUTCDATETIME(), 1, 100, SYSUTCDATETIME() FROM Students WHERE Email = 'vip.hocvien@math12.local';
-
-  INSERT INTO StudentProgress (StudentID, TopicID, ViewCount, LastAccessed)
-  SELECT StudentID, 'KE1', 2, SYSUTCDATETIME() FROM Students WHERE Email = 'pro.hocvien@math12.local';`);
-
-console.log("Đã tạo tài khoản demo và tiến độ mẫu.");
-await pool.close();

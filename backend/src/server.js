@@ -1,6 +1,8 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { getPool } from "./config/db.js";
 import authRoutes from "./routes/auth.js";
 import courseRoutes from "./routes/courses.js";
@@ -12,6 +14,9 @@ import adminRoutes from "./routes/admin.js";
 const app = express();
 app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
 app.use(express.json({ limit: "1mb" }));
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+app.use("/static", express.static(path.resolve(__dirname, "../static")));
 
 app.get("/api/health", async (_req, res) => {
   try {
