@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getCourseDisplayTitle, getChapterDisplayTitle } from "../displayTitles.js";
+import { getCourseDisplayTitle, getChapterDisplayTitle, getTopicDisplayTitle } from "../displayTitles.js";
 
 export default function CourseSidebar({
   tree,
@@ -9,6 +9,7 @@ export default function CourseSidebar({
   onNavigate,
   onOpenCourse,
   onOpenChapter,
+  onOpenTopic,
 }) {
   const [expandedCourseId, setExpandedCourseId] = useState(route.courseId || "");
 
@@ -42,8 +43,12 @@ export default function CourseSidebar({
                 <button
                   type="button"
                   className="sidebar-course-link"
-                  aria-current={selected && route.kind === "course" ? "page" : undefined}
-                  title={`${course.id} · ${course.name}`}
+                  aria-current={selected ? "page" : undefined}
+                  data-active-chapter={selected ? route.chapterId || "" : undefined}
+                  data-active-topic={selected ? route.topicId || "" : undefined}
+                  title={selected && route.topicId
+                    ? `${course.id} · ${course.name} · ${route.chapterId} · ${route.topicId}`
+                    : `${course.id} · ${course.name}`}
                   onClick={() => {
                     setExpandedCourseId(expanded ? "" : course.id);
                     onOpenCourse(course.id);
@@ -70,17 +75,35 @@ export default function CourseSidebar({
                     <div className="sidebar-chapter-group" key={group.title || course.id}>
                       {group.title && <p className="sidebar-chapter-group-title">{group.title}</p>}
                       {group.chapters.map((chapter) => (
-                        <button
-                          type="button"
-                          className={`sidebar-chapter-link ${route.chapterId === chapter.id ? "is-active" : ""}`}
-                          aria-current={(route.kind === "chapter" || route.kind === "topic") && route.chapterId === chapter.id ? "page" : undefined}
-                          title={`${chapter.id} · ${chapter.name}`}
-                          key={chapter.id}
-                          onClick={() => onOpenChapter(course.id, chapter.id)}
-                        >
-                          <span className="sidebar-chapter-code">{chapter.id}</span>
-                          <span>{getChapterDisplayTitle(chapter.id, chapter.name)}</span>
-                        </button>
+                        <div key={chapter.id}>
+                          <button
+                            type="button"
+                            className={`sidebar-chapter-link ${route.chapterId === chapter.id ? "is-active" : ""}`}
+                            aria-current={(route.kind === "chapter" || route.kind === "topic") && route.chapterId === chapter.id ? "page" : undefined}
+                            title={`${chapter.id} · ${chapter.name}`}
+                            onClick={() => onOpenChapter(course.id, chapter.id)}
+                          >
+                            <span className="sidebar-chapter-code">{chapter.id}</span>
+                            <span>{getChapterDisplayTitle(chapter.id, chapter.name)}</span>
+                          </button>
+                          {route.chapterId === chapter.id && (chapter.topics || []).length > 0 && (
+                            <div className="sidebar-topic-list" aria-label={`Chuyên đề trong ${chapter.id}`}>
+                              {(chapter.topics || []).map((topic) => (
+                                <button
+                                  type="button"
+                                  className={`sidebar-topic-link ${route.topicId === topic.id ? "is-active" : ""}`}
+                                  aria-current={route.topicId === topic.id ? "page" : undefined}
+                                  title={`${topic.id} · ${topic.name}`}
+                                  key={topic.id}
+                                  onClick={() => onOpenTopic(topic.id, course.id, chapter.id)}
+                                >
+                                  <span>{topic.id}</span>
+                                  <span>{getTopicDisplayTitle(topic.id, topic.name)}</span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                       ))}
                     </div>
                   ))}

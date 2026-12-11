@@ -755,6 +755,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .sidebar-chapter-code { flex: 0 0 auto; font-size: 11px; font-weight: 750; }
 .sidebar-chapter-group { display: grid; gap: 2px; margin-top: 6px; }
 .sidebar-chapter-group-title { margin: 8px 8px 3px; color: #64738f; font-size: 12px; font-weight: 750; line-height: 1.45; }
+.sidebar-topic-list { display: grid; gap: 2px; margin: 2px 0 8px 30px; padding-left: 8px; border-left: 1px solid var(--line); }
+.sidebar-topic-link { display: grid; grid-template-columns: 42px minmax(0,1fr); align-items: start; gap: 6px; min-height: 36px; padding: 6px 8px; border: 0; border-radius: 8px; color: var(--muted); background: transparent; text-align: left; font-size: 12px; line-height: 1.4; }
+.sidebar-topic-link span:first-child { font-weight: 800; }
+.sidebar-topic-link span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.sidebar-topic-link:hover, .sidebar-topic-link.is-active { color: var(--primary); background: var(--primary-soft); }
 .sidebar-empty { margin: 8px; color: var(--muted); font-size: 13px; }
 .app-layout.is-sidebar-collapsed .course-sidebar { width: 76px; }
 .app-layout.is-sidebar-collapsed .app-main { margin-left: 76px; }

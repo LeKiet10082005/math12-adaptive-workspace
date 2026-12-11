@@ -346,6 +346,30 @@ test("captures after-fix screenshots for every strong route", async ({ page }) =
   }
 });
 
+test("account menu supports mouse, escape and arrow keys", async ({ page }) => {
+  const openScreen = await mockApi(page);
+  await openScreen(strongScreens.find((screen) => screen.id === "student-home"), viewportCases[0]);
+  const trigger = page.locator(".navbar-account-trigger");
+  await trigger.click();
+  await expect(page.locator(".navbar-account-menu")).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator("[role='menuitem']").nth(1)).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".navbar-account-menu")).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await page.locator(".hub-page-heading").click();
+  await expect(page.locator(".navbar-account-menu")).toHaveCount(0);
+});
+
+test("sidebar marks course chapter and active topic", async ({ page }) => {
+  const openScreen = await mockApi(page);
+  await openScreen(strongScreens.find((screen) => screen.id === "topic-ia1"), viewportCases[0]);
+  await expect(page.locator(".sidebar-course-group.is-current .sidebar-course-link")).toContainText("I");
+  await expect(page.locator(".sidebar-course-group.is-current .sidebar-course-link")).toHaveAttribute("data-active-chapter", "IA");
+  await expect(page.locator(".sidebar-course-group.is-current .sidebar-course-link")).toHaveAttribute("data-active-topic", "IA1");
+});
+
 test("display title dictionary preserves Vietnamese course terms", async ({ page }) => {
   const openScreen = await mockApi(page);
   for (const screen of strongScreens) {

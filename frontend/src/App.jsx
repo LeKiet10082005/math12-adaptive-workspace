@@ -189,6 +189,7 @@ export default function App() {
           onNavigate={navigateFromSidebar}
           onOpenCourse={(courseId) => navigateFromSidebar(`/course/${encodeURIComponent(courseId)}`)}
           onOpenChapter={(courseId, chapterId) => navigateFromSidebar(`/chapter/${encodeURIComponent(courseId)}/${encodeURIComponent(chapterId)}`)}
+          onOpenTopic={openTopic}
         />
         <main id="main-content" className="app-main w-full min-w-0" tabIndex="-1">
           <AppBreadcrumbs items={breadcrumbs} onNavigate={navigateFromSidebar} />

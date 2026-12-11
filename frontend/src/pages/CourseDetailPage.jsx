@@ -72,7 +72,7 @@ function ChapterGroup({ title, chapters, course, progress, onOpenChapter }) {
 
 function chapterGroups(course) {
   const chapters = course.chapters || [];
-  if (course.id !== "K" && course.id !== "I") return [{ title: "Lộ trình chương", chapters }];
+  if (course.id !== "K") return [{ title: "Lộ trình chương", chapters }];
 
   const calculus = [];
   const geometry = [];
