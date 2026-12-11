@@ -103,3 +103,11 @@ Cards use 16â€“24px radii, 8px spacing rhythm, soft elevation and restrained 2â€
 - Axe: no serious or critical violations across the seven primary screens.
 - Lighthouse production preview for login: Accessibility 100, Performance 100.
 - Before/after screenshots are stored under `docs/ui/screenshots/before/` and `docs/ui/screenshots/after/`.
+
+## Final-fix validation
+
+- Playwright: 18 tests passed across login, account menu, sidebar, workspace tabs, display titles, four viewport sizes and axe.
+- Strong overlap test checks text and interactive elements at 1440/1024/768/390px.
+- Axe: 0 serious/critical violations.
+- Lighthouse production login: Accessibility 100, Performance 100.
+- Final real-route screenshots: `docs/ui/screenshots/final-fix/`.

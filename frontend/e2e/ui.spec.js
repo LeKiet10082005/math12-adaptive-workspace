@@ -331,13 +331,13 @@ for (const viewport of viewportCases) {
   });
 }
 
-test("captures after-fix screenshots for every strong route", async ({ page }) => {
+test("captures final-fix screenshots for every strong route", async ({ page }) => {
   test.setTimeout(120_000);
   const openScreen = await mockApi(page);
   for (const screen of strongScreens) {
     for (const viewport of [viewportCases[0], viewportCases[3]]) {
       await openScreen(screen, viewport);
-      const folder = path.join(screenshotRoot, "after-fix");
+      const folder = path.join(screenshotRoot, "final-fix");
       await fs.mkdir(folder, { recursive: true });
       await page.screenshot({
         path: path.join(folder, `${screen.id}-${viewport.width}.png`),
