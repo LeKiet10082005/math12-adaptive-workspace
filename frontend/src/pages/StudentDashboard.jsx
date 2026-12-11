@@ -10,8 +10,15 @@ function collectTopics(tree) {
 }
 
 function ScoreChart({ data }) {
-  if (!data.length) {
-    return <div className="chart-empty">Nộp bài ở một chuyên đề để xem biểu đồ điểm của bạn.</div>;
+  if (data.length < 3) {
+    const remaining = 3 - data.length;
+    return (
+      <div className="chart-empty">
+        {data.length
+          ? `Làm thêm ${remaining} bài để xem xu hướng điểm của bạn.`
+          : "Nộp bài ở một chuyên đề để xem biểu đồ điểm của bạn."}
+      </div>
+    );
   }
   const width = 560;
   const height = 190;
@@ -118,7 +125,7 @@ export default function StudentDashboard({ user, tree, progress, progressLoading
         <article className="focus-card">
           <span className="focus-overline">ĐIỂM CAO NHẤT TRUNG BÌNH</span>
           <div className="focus-score">{averageScore === null ? "—" : averageScore}<small>{averageScore === null ? "" : "%"}</small></div>
-          <p>{loading ? "Đang đồng bộ tiến độ..." : averageScore === null ? "Nộp bài để xem kết quả học tập." : `Tính trên ${submittedScores.length} chuyên đề đã nộp.`}</p>
+          <p>{loading ? "Đang đồng bộ tiến độ..." : averageScore === null ? "Nộp bài để xem kết quả học tập." : `Tính trên ${submittedScores.length} bài đã nộp.`}</p>
           <div className="focus-progress" role="progressbar" aria-label="Điểm trung bình" aria-valuemin={0} aria-valuemax={100} aria-valuenow={averageScore === null ? 0 : averageScore}>
             <span style={{ width: `${averageScore === null ? 0 : averageScore}%` }} />
           </div>
@@ -133,7 +140,7 @@ export default function StudentDashboard({ user, tree, progress, progressLoading
         <div className="metric-grid">
           <MetricCard label="Chuyên đề đã xem" value={viewedCount} detail={`trên ${allTopics.length} chuyên đề`} icon="◉" accent="blue" />
           <MetricCard label="Bài tập đã nộp" value={submittedCount} detail={`trên ${allTopics.length} chuyên đề`} icon="✓" accent="green" />
-          <MetricCard label="Điểm trung bình" value={averageScore === null ? "—" : `${averageScore}%`} detail={submittedScores.length ? "điểm cao nhất mỗi chuyên đề" : "chưa có bài đã nộp"} icon="↗" accent="violet" />
+          <MetricCard label="Điểm trung bình" value={averageScore === null ? "—" : `${averageScore}%`} detail={submittedScores.length ? `tính trên ${submittedScores.length} bài đã nộp` : "chưa có bài đã nộp"} icon="↗" accent="violet" />
           <MetricCard label="Khóa học" value={tree.length} detail="phân hệ đang mở" icon="▤" accent="orange" />
         </div>
       </section>
@@ -173,7 +180,7 @@ export default function StudentDashboard({ user, tree, progress, progressLoading
             <span className="chart-key"><i /> Điểm cao nhất</span>
           </div>
           <ScoreChart data={scoreData.map((item) => ({ ...item, topicId: item.topicId }))} />
-          <p className="chart-footnote">Dữ liệu lấy từ các bài đã nộp, sắp theo lần truy cập gần nhất.</p>
+          <p className="chart-footnote">Dữ liệu tính trên {submittedScores.length} bài đã nộp{submittedScores.length < 3 ? " · chưa đủ để tạo xu hướng" : " · sắp theo lần truy cập gần nhất"}.</p>
         </article>
       </section>
 
