@@ -93,7 +93,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .navbar-search-results button small, .navbar-search-results > p { margin: 0; color: var(--subtle); font-size: 10px; }
 .navbar-search-results > p { padding: 13px; }
 .navbar-search-toggle, .navbar-menu-toggle { display: none; width: 42px; height: 42px; place-items: center; border: 1px solid var(--line); border-radius: 11px; color: var(--green-dark); background: #fff; font-size: 19px; }
-.navbar-user { display: flex; min-width: 0; align-items: center; gap: 9px; }
+.navbar-user { position: relative; display: flex; min-width: 0; align-items: center; gap: 9px; }
+.navbar-account-trigger { display: flex; min-width: 0; align-items: center; gap: 9px; border: 0; background: transparent; text-align: left; }
+.navbar-account-label { min-width: 0; }
+.navbar-account-menu { position: absolute; top: calc(100% + 10px); right: 0; display: grid; width: 180px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 14px 34px rgba(20,32,51,.14); }
+.navbar-account-menu button { min-height: 42px; border: 0; border-radius: 8px; background: transparent; text-align: left; padding: 0 12px; }
+.navbar-account-menu button:hover { background: var(--primary-soft); color: var(--primary); }
 .navbar-avatar { display: grid; width: 38px; height: 38px; flex: 0 0 38px; place-items: center; border: 1px solid #d7e6da; border-radius: 50%; color: var(--green-dark); background: #eaf3eb; font-size: 14px; font-weight: 750; }
 .navbar-user > div { min-width: 0; }
 .navbar-user strong { display: block; overflow: hidden; max-width: 150px; color: var(--ink); font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
@@ -648,7 +653,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   display: grid;
   height: var(--navbar-height);
   min-height: var(--navbar-height);
-  grid-template-columns: 40px minmax(150px, auto) minmax(220px, 1fr) auto;
+  grid-template-columns: 40px minmax(150px, auto) auto minmax(220px, 1fr) auto;
   align-items: center;
   gap: clamp(10px, 1.5vw, 20px);
   padding: 10px clamp(14px, 2.3vw, 34px);
@@ -1002,7 +1007,7 @@ h1, h2, h3, h4, h5, h6 { text-transform: none; }
   width: auto;
   height: 64px;
   min-height: 64px;
-  grid-template-columns: 40px auto minmax(260px, 520px) auto;
+  grid-template-columns: 40px auto auto minmax(220px, 520px) auto;
   border: 1px solid rgba(202, 215, 238, .95);
   border-radius: 18px;
   background: rgba(255, 255, 255, .94);
@@ -1110,6 +1115,10 @@ h1, h2, h3, h4, h5, h6 { text-transform: none; }
 .status-done, .chapter-status.done, .topic-status.done { color: #18794e; background: #e8f5ee; }
 .status-pending, .chapter-status.not-started, .topic-status.not-started { color: #8a4b08; background: #fff4dc; }
 .workspace-mobile-tabs { display: none; }
+.navbar-account-trigger { height: 48px; border: 0 !important; background: transparent !important; }
+.navbar-account-label strong,
+.navbar-account-label small { display: block; max-width: 180px; }
+.navbar-account-label strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 1160px) {
   .workspace-content > .answer-panel { position: static; max-height: none; overflow: visible; }
   .answer-submit-zone { position: static; margin: 0; padding: 12px 0 0; background: #fff; }

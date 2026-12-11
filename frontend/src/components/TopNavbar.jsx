@@ -58,6 +58,7 @@ export default function TopNavbar({
 }) {
   const [query, setQuery] = useState("");
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const inputRef = useRef(null);
   const isAdmin = user.role === "admin";
   const groupName = user.classGroup || (isAdmin ? "ADMIN" : "TOÁN 12");
@@ -145,15 +146,33 @@ export default function TopNavbar({
       >
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
       </button>
-      <div className="navbar-user" title={user.fullName}>
-        <span className="navbar-avatar" aria-hidden="true">{(user.fullName || "U").slice(0, 1).toUpperCase()}</span>
-        <div className="navbar-user-copy">
-          <strong>{user.fullName}</strong>
-          <small className={isAdmin ? "user-group admin-group" : "user-group"}>{groupName} · {isAdmin ? "Giáo viên" : "Học sinh"}</small>
-        </div>
-        <button type="button" onClick={onLogout} aria-label="Đăng xuất" title="Đăng xuất">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5v14h5M14 8l4 4-4 4M8 12h10" /></svg>
+      <div className="navbar-user">
+        <button
+          type="button"
+          className="navbar-account-trigger"
+          aria-haspopup="menu"
+          aria-expanded={accountMenuOpen}
+          onClick={() => setAccountMenuOpen((open) => !open)}
+          title={user.fullName}
+        >
+          <span className="navbar-avatar" aria-hidden="true">{(user.fullName || "U").slice(0, 1).toLocaleUpperCase("vi-VN")}</span>
+          <span className="navbar-account-label">
+            <strong>{user.fullName}</strong>
+            <small>{groupName} · {isAdmin ? "Giáo viên" : "Học sinh"}</small>
+          </span>
         </button>
+        {accountMenuOpen && (
+          <div className="navbar-account-menu" role="menu" aria-label="Tài khoản">
+            <button type="button" role="menuitem" onClick={() => {
+              setAccountMenuOpen(false);
+              onNavigate(isAdmin ? "/class" : "/progress");
+            }}>Hồ sơ</button>
+            <button type="button" role="menuitem" onClick={() => {
+              setAccountMenuOpen(false);
+              onLogout();
+            }}>Đăng xuất</button>
+          </div>
+        )}
       </div>
     </header>
   );

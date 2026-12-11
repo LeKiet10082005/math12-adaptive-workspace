@@ -71,6 +71,16 @@ const fixtureDocuments = {
   sheet: { part1: [1, 2], part2: [3], part3: [4] },
 };
 
+const fixtureTopicDocuments = (topicId) => ({
+  topic: { id: topicId, name: topicId === "IA1" ? "Các bài toán tối ưu hóa về kinh tế" : "Nội dung chuyên đề" },
+  homeworkSubmitted: false,
+  documents: [
+    { type: "nen_tang", name: "Nền tảng", url: null, locked: false },
+    { type: "luyen_tap", name: "Luyện tập", url: null, locked: false },
+  ],
+  sheet: { part1: [1], part2: [], part3: [] },
+});
+
 const fixtureGroups = [
   { id: 1, name: "Lớp 12A1" },
   { id: 2, name: "Lớp 12A2" },
@@ -91,6 +101,16 @@ const screens = [
   { id: "teacher-dashboard", route: "/class", role: "admin", ready: ".teacher-chart-card" },
 ];
 
+const strongScreens = [
+  { id: "student-home", route: "/", role: "student", ready: ".hub-page-heading" },
+  { id: "student-progress", route: "/progress", role: "student", ready: ".student-overview-section" },
+  { id: "course-k", route: "/course/K", role: "student", ready: ".course-detail-header" },
+  { id: "chapter-ka", route: "/chapter/K/KA", role: "student", ready: ".chapter-summary" },
+  { id: "chapter-ia", route: "/chapter/I/IA", role: "student", ready: ".chapter-summary" },
+  { id: "topic-ia1", route: "/topic/IA1/I/IA", role: "student", ready: ".workspace-content" },
+  { id: "teacher-home", route: "/class", role: "admin", ready: ".teacher-chart-card" },
+];
+
 async function mockApi(page) {
   let role = "student";
   await page.route("http://localhost:5000/api/**", async (route) => {
@@ -98,7 +118,7 @@ async function mockApi(page) {
     const pathname = url.pathname.replace(/\/+$/, "");
     let body;
     if (pathname.endsWith("/auth/me")) {
-      body = { id: role === "admin" ? 90 : 12, role, fullName: role === "admin" ? "Giáo viên Toán" : "Nguyễn Minh Anh", classGroup: "Lớp 12A1" };
+      body = { id: role === "admin" ? 90 : 12, role, fullName: role === "admin" ? "Giáo viên Toán" : "Học viên Toán 12 - 01", classGroup: "Lớp 12A1" };
     } else if (pathname.endsWith("/courses/tree")) {
       body = fixtureTree;
     } else if (pathname.endsWith("/student/progress")) {
@@ -109,6 +129,8 @@ async function mockApi(page) {
       body = fixtureAnalytics;
     } else if (pathname.endsWith("/topics/KA1/documents")) {
       body = fixtureDocuments;
+    } else if (pathname.endsWith("/topics/IA1/documents")) {
+      body = fixtureTopicDocuments("IA1");
     } else if (pathname.endsWith("/homework/submit")) {
       body = { unlocked: true, result: { earned: 1, max: 1, percent: 100 }, progress: { completionPercent: 100, scorePercent: 100 } };
     } else {
@@ -243,6 +265,61 @@ for (const viewport of viewportCases) {
       expect(layout.pageWidth, `${screen.id}: horizontal page overflow ${JSON.stringify(layout.overflowElements)}`).toBeLessThanOrEqual(layout.viewportWidth + 1);
       expect(layout.clipping, `${screen.id}: clipped text ${JSON.stringify(layout.clipping)}`).toEqual([]);
       expect(layout.overlaps, `${screen.id}: overlapping text ${JSON.stringify(layout.overlaps)}`).toEqual([]);
+    }
+  });
+}
+
+for (const viewport of viewportCases) {
+  test(`strong overlap check and sticky header at ${viewport.width}px`, async ({ page }) => {
+    const openScreen = await mockApi(page);
+    for (const screen of strongScreens) {
+      await openScreen(screen, viewport);
+      const evidence = await page.evaluate(() => {
+        const visible = (element) => {
+          const style = getComputedStyle(element);
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && style.visibility !== "hidden" && style.display !== "none" && Number(style.opacity) !== 0;
+        };
+        const header = document.querySelector(".top-navbar");
+        const headerRect = header?.getBoundingClientRect();
+        const candidates = [...document.querySelectorAll("body *")].filter((element) =>
+          visible(element)
+          && element.matches("button, a, input, select, textarea, [role='button'], [role='link'], [role='tab'], .navbar-avatar, .navbar-user, .navbar-user-copy, span, strong, h1, h2, h3, h4, p, small")
+          && !element.closest("svg, [aria-hidden='true'], .visually-hidden")
+        );
+        const overlaps = [];
+        for (let i = 0; i < candidates.length; i += 1) {
+          for (let j = i + 1; j < candidates.length; j += 1) {
+            const a = candidates[i];
+            const b = candidates[j];
+            if (a === b || a.contains(b) || b.contains(a)) continue;
+            const ar = a.getBoundingClientRect();
+            const br = b.getBoundingClientRect();
+            const overlapWidth = Math.min(ar.right, br.right) - Math.max(ar.left, br.left);
+            const overlapHeight = Math.min(ar.bottom, br.bottom) - Math.max(ar.top, br.top);
+            if (overlapWidth > 2 && overlapHeight > 2) {
+              overlaps.push({
+                a: a.textContent?.trim().slice(0, 50) || a.getAttribute("aria-label") || a.className,
+                b: b.textContent?.trim().slice(0, 50) || b.getAttribute("aria-label") || b.className,
+              });
+            }
+          }
+        }
+        const scrollTarget = [...document.querySelectorAll("main h1, main h2, main p, main button")].find((element) => visible(element));
+        if (scrollTarget) scrollTarget.scrollIntoView({ block: "center" });
+        const targetRect = scrollTarget?.getBoundingClientRect();
+        const coveredByHeader = Boolean(
+          headerRect && targetRect
+          && targetRect.top < headerRect.bottom
+          && targetRect.bottom > headerRect.top
+          && targetRect.left < headerRect.right
+          && targetRect.right > headerRect.left
+        );
+        window.scrollTo(0, 0);
+        return { overlaps: overlaps.slice(0, 30), coveredByHeader };
+      });
+      expect(evidence.overlaps, `${screen.id}: overlapping interactive/text elements`).toEqual([]);
+      expect(evidence.coveredByHeader, `${screen.id}: header covers scrolled target`).toBe(false);
     }
   });
 }
