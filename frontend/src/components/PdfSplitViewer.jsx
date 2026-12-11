@@ -17,14 +17,21 @@ export function getDocumentUrl(url) {
   return new URL(normalizedUrl, `${backendOrigin.replace(/\/+$/, "")}/`).toString();
 }
 
+import { useEffect, useState } from "react";
+
 export default function PdfSplitViewer({ documents, activeDoc, onSelectDoc, children, mobilePanel = "document" }) {
+  const [pdfError, setPdfError] = useState("");
   const docsByType = new Map(documents.map((document) => [document.type, document]));
   const activeDocumentUrl = getDocumentUrl(activeDoc?.url);
   const hasAvailablePdf = documents.some((document) => document.url && !document.locked);
 
+  useEffect(() => {
+    setPdfError("");
+  }, [activeDocumentUrl]);
+
   return (
     <section className={`workspace-content mobile-panel-${mobilePanel} grid grid-cols-1 lg:grid-cols-12 gap-5 w-full`}>
-      <div className="pdf-panel lg:col-span-7 min-h-[75vh]" aria-labelledby="document-panel-title">
+      <div id="workspace-panel-document" role="tabpanel" aria-labelledby="workspace-tab-document" className="pdf-panel lg:col-span-7 min-h-[75vh]">
         <div className="pdf-panel-heading">
           <div className="workspace-panel-title">
             <span className="workspace-panel-number" aria-hidden="true">01</span>
@@ -67,7 +74,16 @@ export default function PdfSplitViewer({ documents, activeDoc, onSelectDoc, chil
         )}
         <div className="pdf-viewer-frame">
           {activeDocumentUrl ? (
-            <iframe title={activeDoc.name || "Tài liệu PDF"} src={activeDocumentUrl} />
+            pdfError ? (
+              <div className="pdf-empty-state pdf-error-state" role="alert">
+                <span aria-hidden="true">!</span>
+                <strong>Không mở được tài liệu PDF</strong>
+                <p>Kiểm tra kết nối hoặc thử tải lại. Có thể liên hệ giáo viên nếu file vẫn không mở được.</p>
+                <button type="button" className="button button-secondary" onClick={() => setPdfError("")}>Thử tải lại</button>
+              </div>
+            ) : (
+              <iframe title={activeDoc.name || "Tài liệu PDF"} src={activeDocumentUrl} onError={() => setPdfError("PDF tải thất bại")} />
+            )
           ) : (
             <div className="pdf-empty-state">
               <span>▤</span>
@@ -79,7 +95,7 @@ export default function PdfSplitViewer({ documents, activeDoc, onSelectDoc, chil
         {activeDoc && <p className="active-document-name">{activeDoc.name}</p>}
       </div>
 
-      <aside className="answer-panel lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 shadow-sm" aria-label="Khu vực làm bài và nộp bài">
+      <aside id="workspace-panel-answer" role="tabpanel" aria-labelledby="workspace-tab-answer" className="answer-panel lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 shadow-sm" aria-label="Khu vực làm bài và nộp bài">
         {children}
       </aside>
     </section>

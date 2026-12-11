@@ -959,6 +959,9 @@ p, li { line-height: 1.6 !important; }
 .login-intro-footnote, .login-description, .login-help, .login-field, .login-step { font-size: 13px; }
 .login-field > input, .password-input-wrap input { min-height: 48px; font-size: 15px; }
 .login-brand small, .login-brand strong { max-width: none; }
+.login-field label { font-size: 13px; }
+.field-error { margin: 0; color: #b42318; font-size: 13px; line-height: 1.5; }
+.login-field input[aria-invalid="true"] { border-color: #b42318; box-shadow: 0 0 0 3px rgba(180,35,24,.10); }
 
 .sidebar-course-name, .sidebar-chapter-link span:last-child {
   display: -webkit-box;
@@ -1178,4 +1181,16 @@ p, li { text-wrap: pretty; }
   .answer-question { flex-wrap: wrap; }
   .choice-row { flex: 1; }
   .workspace-content { gap: 12px !important; }
+}
+
+/* Shared minimum readability and PDF/error states */
+small, .eyebrow, .metric-detail, .course-count-label, .chapter-status,
+.topic-status, .chart-footnote, .submission-hint, .document-tab small,
+.active-document-name, .navbar-search-results small { font-size: 13px; }
+p { line-height: 1.6; }
+.pdf-error-state { min-height: 260px; border: 1px solid #f0c9c4; border-radius: 14px; background: #fff7f5; }
+
+@media (max-width: 620px) {
+  .workspace-mobile-tabs { display: grid; }
+  .workspace-mobile-tabs button { min-height: 44px; }
 }

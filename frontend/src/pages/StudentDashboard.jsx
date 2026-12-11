@@ -123,7 +123,7 @@ export default function StudentDashboard({ user, tree, progress, progressLoading
           </button>
         </article>
         <article className="focus-card">
-          <span className="focus-overline">ĐIỂM CAO NHẤT TRUNG BÌNH</span>
+          <span className="focus-overline">Điểm trung bình</span>
           <div className="focus-score">{averageScore === null ? "—" : averageScore}<small>{averageScore === null ? "" : "%"}</small></div>
           <p>{loading ? "Đang đồng bộ tiến độ..." : averageScore === null ? "Nộp bài để xem kết quả học tập." : `Tính trên ${submittedScores.length} bài đã nộp.`}</p>
           <div className="focus-progress" role="progressbar" aria-label="Điểm trung bình" aria-valuemin={0} aria-valuemax={100} aria-valuenow={averageScore === null ? 0 : averageScore}>

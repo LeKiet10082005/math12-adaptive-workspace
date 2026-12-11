@@ -106,6 +106,10 @@ export default function AnswerSheet({ studentId, topicId, sheet, onSubmitted }) 
 
   async function submit() {
     if (busy || answeredCount === 0) return;
+    if (answeredCount < totalAnswerCount) {
+      const remaining = totalAnswerCount - answeredCount;
+      if (!window.confirm(`Bạn còn ${remaining} ý chưa hoàn thành. Bạn vẫn muốn nộp bài ngay không?`)) return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -207,12 +211,14 @@ export default function AnswerSheet({ studentId, topicId, sheet, onSubmitted }) 
                         type="button"
                         className={part2[questionId]?.[index] === true ? "is-true" : ""}
                         aria-pressed={part2[questionId]?.[index] === true}
+                        aria-label={`Câu ${questionId}, mệnh đề ${label}: Đúng`}
                         onClick={() => setTruthAnswer(questionId, index, true)}
                       >Đ</button>
                       <button
                         type="button"
                         className={part2[questionId]?.[index] === false ? "is-false" : ""}
                         aria-pressed={part2[questionId]?.[index] === false}
+                        aria-label={`Câu ${questionId}, mệnh đề ${label}: Sai`}
                         onClick={() => setTruthAnswer(questionId, index, false)}
                       >S</button>
                     </div>
@@ -234,11 +240,12 @@ export default function AnswerSheet({ studentId, topicId, sheet, onSubmitted }) 
           <div className="answer-section-title"><span className="section-index">III</span><h4>Trả lời ngắn</h4></div>
           <div className="answer-question-list">
             {sheet.part3.map((questionId) => (
-              <label className="short-answer-row" key={questionId}>
+              <div className="short-answer-row" key={questionId}>
                 <span className="question-label">Câu {questionId}</span>
                 <input
                   type="text"
                   inputMode="decimal"
+                  aria-label={`Câu ${questionId}: đáp án trả lời ngắn`}
                   placeholder="Nhập đáp số"
                   value={part3[questionId] ?? ""}
                   onChange={(event) => setPart3((current) => ({ ...current, [questionId]: event.target.value }))}
@@ -248,7 +255,7 @@ export default function AnswerSheet({ studentId, topicId, sheet, onSubmitted }) 
                     Xóa
                   </button>
                 )}
-              </label>
+              </div>
             ))}
           </div>
         </section>

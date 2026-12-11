@@ -27,7 +27,7 @@ function SummaryChart({ rows, classGroups }) {
       name: group.name,
       viewed: students.length ? Math.round((viewed / students.length) * 100) : 0,
       submitted: students.length ? Math.round((submitted.length / students.length) * 100) : 0,
-      averageScore,
+      averageScore: submitted.length ? averageScore : null,
       count: students.length,
     };
   });
@@ -38,6 +38,9 @@ function SummaryChart({ rows, classGroups }) {
       {summaries.map((group) => (
         <div className="group-chart-row" key={group.name}>
           <div className="group-chart-label"><strong>{group.name}</strong><span>{group.count} học sinh</span></div>
+          {group.count === 0 ? (
+            <p className="chart-empty">Nhóm này chưa có học sinh trong bộ lọc.</p>
+          ) : (
           <div className="group-chart-metrics">
             <div className="mini-bar-row">
               <span>Đã xem</span><div className="mini-bar"><i className="bar-blue" style={{ width: `${group.viewed}%` }} /></div><strong>{group.viewed}%</strong>
@@ -46,9 +49,13 @@ function SummaryChart({ rows, classGroups }) {
               <span>Đã nộp</span><div className="mini-bar"><i className="bar-violet" style={{ width: `${group.submitted}%` }} /></div><strong>{group.submitted}%</strong>
             </div>
             <div className="mini-bar-row">
-              <span>Điểm TB</span><div className="mini-bar"><i className="bar-green" style={{ width: `${group.averageScore}%` }} /></div><strong>{group.averageScore}%</strong>
+              <span>Điểm TB</span>
+              {group.averageScore === null
+                ? <><div className="mini-bar"><i className="bar-green" style={{ width: "0%" }} /></div><strong>Chưa có bài nộp</strong></>
+                : <><div className="mini-bar"><i className="bar-green" style={{ width: `${group.averageScore}%` }} /></div><strong>{group.averageScore}%</strong></>}
             </div>
           </div>
+          )}
         </div>
       ))}
     </div>

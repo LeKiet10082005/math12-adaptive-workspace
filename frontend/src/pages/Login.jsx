@@ -8,9 +8,16 @@ export default function Login({ onLoggedIn }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({ email: "", password: "" });
 
   async function submit(e) {
     e.preventDefault();
+    const nextErrors = {
+      email: !email.trim() ? "Hãy nhập email của bạn." : !email.includes("@") ? "Email chưa đúng định dạng." : "",
+      password: !password ? "Hãy nhập mật khẩu." : "",
+    };
+    setFieldErrors(nextErrors);
+    if (nextErrors.email || nextErrors.password) return;
     setBusy(true);
     setError("");
     try {
@@ -70,28 +77,35 @@ export default function Login({ onLoggedIn }) {
           <span className="login-step">CHÀO MỪNG BẠN TRỞ LẠI</span>
           <h2 id="login-title">Đăng nhập</h2>
           <p className="login-description">Đăng nhập để tiếp tục hành trình học Toán 12.</p>
-          <form onSubmit={submit} className="login-form" aria-busy={busy}>
-            <label className="login-field">
-              <span>Email</span>
+          <form onSubmit={submit} className="login-form" aria-busy={busy} noValidate>
+            <div className="login-field">
+              <label htmlFor="login-email">Email</label>
               <input
+                id="login-email"
                 type="email"
                 autoComplete="username"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="tenban@email.com"
-                required
+                aria-invalid={Boolean(fieldErrors.email)}
+                aria-describedby={fieldErrors.email ? "login-email-error" : undefined}
+                onBlur={() => setFieldErrors((current) => ({ ...current, email: !email.trim() ? "Hãy nhập email của bạn." : !email.includes("@") ? "Email chưa đúng định dạng." : "" }))}
               />
-            </label>
-            <label className="login-field">
-              <span>Mật khẩu</span>
-              <span className="password-input-wrap">
+              {fieldErrors.email && <p className="field-error" id="login-email-error" role="alert">{fieldErrors.email}</p>}
+            </div>
+            <div className="login-field">
+              <label htmlFor="login-password">Mật khẩu</label>
+              <div className="password-input-wrap">
                 <input
+                  id="login-password"
                   type={showPassword ? "text" : "password"}
                   autoComplete="current-password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                   placeholder="Nhập mật khẩu"
-                  required
+                  aria-invalid={Boolean(fieldErrors.password)}
+                  aria-describedby={fieldErrors.password ? "login-password-error" : undefined}
+                  onBlur={() => setFieldErrors((current) => ({ ...current, password: !password ? "Hãy nhập mật khẩu." : "" }))}
                 />
                 <button
                   className="password-toggle"
@@ -106,8 +120,9 @@ export default function Login({ onLoggedIn }) {
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z" /><circle cx="12" cy="12" r="2.5" /></svg>
                   )}
                 </button>
-              </span>
-            </label>
+              </div>
+              {fieldErrors.password && <p className="field-error" id="login-password-error" role="alert">{fieldErrors.password}</p>}
+            </div>
             {error && <p className="alert alert-error login-error" role="alert">{error}</p>}
             <button type="submit" className="button button-primary login-submit" disabled={busy}>
               {busy ? "Đang đăng nhập..." : "Đăng nhập"} <span aria-hidden="true">→</span>

@@ -120,6 +120,8 @@ async function mockApi(page) {
     let body;
     if (pathname.endsWith("/auth/me")) {
       body = { id: role === "admin" ? 90 : 12, role, fullName: role === "admin" ? "Giáo viên Toán" : "Học viên Toán 12 - 01", classGroup: "Lớp 12A1" };
+    } else if (pathname.endsWith("/auth/login")) {
+      body = { token: "playwright-fixture-token", user: { id: 12, role: "student", fullName: "Học viên Toán 12 - 01", classGroup: "Lớp 12A1" } };
     } else if (pathname.endsWith("/courses/tree")) {
       body = fixtureTree;
     } else if (pathname.endsWith("/student/progress")) {
@@ -344,6 +346,30 @@ test("captures after-fix screenshots for every strong route", async ({ page }) =
       });
     }
   }
+});
+
+test("login validates fields and submits with the real login flow shape", async ({ page }) => {
+  const openScreen = await mockApi(page);
+  await openScreen(strongScreens.find((screen) => screen.id === "login"), viewportCases[0]);
+  await page.locator(".login-submit").click();
+  await expect(page.locator("#login-email-error")).toContainText("Hãy nhập email");
+  await expect(page.locator("#login-password-error")).toContainText("Hãy nhập mật khẩu");
+  await page.locator("#login-email").fill("hocvien.1@math12.local");
+  await page.locator("#login-password").fill("Hocvien123!");
+  await page.locator(".login-submit").click();
+  await expect(page.locator(".hub-page-heading")).toBeVisible();
+});
+
+test("workspace exposes document and answer tabs with matching panels", async ({ page }) => {
+  const openScreen = await mockApi(page);
+  await openScreen(strongScreens.find((screen) => screen.id === "topic-ia1"), viewportCases[3]);
+  await expect(page.locator("#workspace-tab-document")).toHaveAttribute("aria-controls", "workspace-panel-document");
+  await expect(page.locator("#workspace-tab-answer")).toHaveAttribute("aria-controls", "workspace-panel-answer");
+  await page.locator("#workspace-tab-answer").click();
+  await expect(page.locator("#workspace-panel-answer")).toBeVisible();
+  await expect(page.locator("#workspace-panel-document")).toBeHidden();
+  await page.locator("#workspace-tab-document").click();
+  await expect(page.locator("#workspace-panel-document")).toBeVisible();
 });
 
 test("account menu supports mouse, escape and arrow keys", async ({ page }) => {

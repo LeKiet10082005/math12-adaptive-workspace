@@ -82,8 +82,8 @@ export default function StudentWorkspace({
     <div className="workspace-page">
       <div className="workspace-container w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="workspace-mobile-tabs" role="tablist" aria-label="Chế độ học tập">
-          <button type="button" role="tab" aria-selected={mobilePanel === "document"} className={mobilePanel === "document" ? "is-active" : ""} onClick={() => setMobilePanel("document")}>Tài liệu</button>
-          <button type="button" role="tab" aria-selected={mobilePanel === "answer"} className={mobilePanel === "answer" ? "is-active" : ""} onClick={() => setMobilePanel("answer")}>Phiếu trả lời</button>
+          <button type="button" role="tab" id="workspace-tab-document" aria-controls="workspace-panel-document" aria-selected={mobilePanel === "document"} className={mobilePanel === "document" ? "is-active" : ""} onClick={() => setMobilePanel("document")}>Tài liệu</button>
+          <button type="button" role="tab" id="workspace-tab-answer" aria-controls="workspace-panel-answer" aria-selected={mobilePanel === "answer"} className={mobilePanel === "answer" ? "is-active" : ""} onClick={() => setMobilePanel("answer")}>Phiếu trả lời</button>
         </div>
         <header className="workspace-toolbar">
           <button type="button" className="back-button workspace-back" onClick={onBack}>
