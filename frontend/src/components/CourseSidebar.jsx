@@ -18,34 +18,18 @@ export default function CourseSidebar({
 
   const isActive = (kind) => route.kind === kind;
 
+  function chapterGroups(courseId, chapters) {
+    if (courseId !== "K") return [{ title: "", chapters }];
+    const calculus = chapters.filter((chapter) => ["KA", "KB", "KC", "KD"].includes(chapter.id));
+    const geometry = chapters.filter((chapter) => ["KE", "KF"].includes(chapter.id));
+    return [
+      { title: "Giải tích – Thống kê & Xác suất", chapters: calculus },
+      { title: "Hình học không gian Oxyz", chapters: geometry },
+    ].filter((group) => group.chapters.length);
+  }
+
   return (
     <aside className={`course-sidebar ${collapsed ? "is-collapsed" : ""}`} aria-label="Điều hướng học tập">
-      <nav className="sidebar-primary-nav" aria-label="Khu vực chính">
-        <button
-          type="button"
-          className={`sidebar-nav-link ${isActive("home") || isActive("course") || isActive("chapter") || isActive("topic") ? "is-active" : ""}`}
-          aria-current={isActive("home") ? "page" : undefined}
-          aria-label="Kho học liệu"
-          title={collapsed ? "Kho học liệu" : undefined}
-          onClick={() => onNavigate("/")}
-        >
-          <span className="sidebar-nav-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v4H4zM14 15h6v4h-6z" /></svg>
-          </span><span>Kho học liệu</span>
-        </button>
-        <button
-          type="button"
-          className={`sidebar-nav-link ${isActive(isAdmin ? "class" : "progress") || (isAdmin && isActive("progress")) ? "is-active" : ""}`}
-          aria-current={isActive(isAdmin ? "class" : "progress") || (isAdmin && isActive("progress")) ? "page" : undefined}
-          aria-label={isAdmin ? "Quản lý lớp" : "Tiến độ học tập"}
-          title={collapsed ? (isAdmin ? "Quản lý lớp" : "Tiến độ học tập") : undefined}
-          onClick={() => onNavigate(isAdmin ? "/class" : "/progress")}
-        >
-          <span className="sidebar-nav-icon" aria-hidden="true">{isAdmin ? "▥" : "◷"}</span>
-          <span>{isAdmin ? "Quản lý lớp" : "Tiến độ học tập"}</span>
-        </button>
-      </nav>
-
       <div className="sidebar-section-heading"><span>Phân hệ học tập</span></div>
       <nav className="sidebar-course-nav" aria-label="Phân hệ và chương học">
         {tree.map((course) => {
@@ -82,18 +66,23 @@ export default function CourseSidebar({
               </div>
               {!collapsed && expanded && chapters.length > 0 && (
                 <div className="sidebar-chapters">
-                  {chapters.map((chapter) => (
-                    <button
-                      type="button"
-                      className={`sidebar-chapter-link ${route.chapterId === chapter.id ? "is-active" : ""}`}
-                      aria-current={route.kind === "chapter" && route.chapterId === chapter.id ? "page" : undefined}
-                      title={`${chapter.id} · ${chapter.name}`}
-                      key={chapter.id}
-                      onClick={() => onOpenChapter(course.id, chapter.id)}
-                    >
-                      <span className="sidebar-chapter-code">{chapter.id}</span>
-                      <span>{toSentenceCase(chapter.name)}</span>
-                    </button>
+                  {chapterGroups(course.id, chapters).map((group) => (
+                    <div className="sidebar-chapter-group" key={group.title || course.id}>
+                      {group.title && <p className="sidebar-chapter-group-title">{group.title}</p>}
+                      {group.chapters.map((chapter) => (
+                        <button
+                          type="button"
+                          className={`sidebar-chapter-link ${route.chapterId === chapter.id ? "is-active" : ""}`}
+                          aria-current={(route.kind === "chapter" || route.kind === "topic") && route.chapterId === chapter.id ? "page" : undefined}
+                          title={`${chapter.id} · ${chapter.name}`}
+                          key={chapter.id}
+                          onClick={() => onOpenChapter(course.id, chapter.id)}
+                        >
+                          <span className="sidebar-chapter-code">{chapter.id}</span>
+                          <span>{toSentenceCase(chapter.name)}</span>
+                        </button>
+                      ))}
+                    </div>
                   ))}
                 </div>
               )}
