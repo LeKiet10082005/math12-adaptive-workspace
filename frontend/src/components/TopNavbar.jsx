@@ -60,6 +60,8 @@ export default function TopNavbar({
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const inputRef = useRef(null);
+  const accountTriggerRef = useRef(null);
+  const accountMenuRef = useRef(null);
   const isAdmin = user.role === "admin";
   const groupName = user.classGroup || (isAdmin ? "ADMIN" : "TOÁN 12");
 
@@ -86,11 +88,41 @@ export default function TopNavbar({
         setQuery("");
         setMobileSearchOpen(false);
         inputRef.current?.blur();
+        setAccountMenuOpen(false);
+        accountTriggerRef.current?.focus();
       }
     };
     window.addEventListener("keydown", handleShortcut);
     return () => window.removeEventListener("keydown", handleShortcut);
   }, []);
+
+  useEffect(() => {
+    if (!accountMenuOpen) return undefined;
+    const handleOutside = (event) => {
+      if (!accountMenuRef.current?.contains(event.target) && !accountTriggerRef.current?.contains(event.target)) {
+        setAccountMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    window.requestAnimationFrame(() => accountMenuRef.current?.querySelector("[role='menuitem']")?.focus());
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [accountMenuOpen]);
+
+  const handleAccountKeyDown = (event) => {
+    const items = [...(accountMenuRef.current?.querySelectorAll("[role='menuitem']") || [])];
+    const currentIndex = items.indexOf(document.activeElement);
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      items[(currentIndex + 1) % items.length]?.focus();
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      items[(currentIndex - 1 + items.length) % items.length]?.focus();
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      setAccountMenuOpen(false);
+      accountTriggerRef.current?.focus();
+    }
+  };
 
   return (
     <header className={`top-navbar ${mobileSearchOpen ? "is-search-open" : ""}`}>
@@ -113,9 +145,9 @@ export default function TopNavbar({
       </button>
 
       <nav className="navbar-pills" aria-label="Điều hướng chính">
-        <button type="button" onClick={onNavigateHome}>Kho học liệu</button>
-        <button type="button" onClick={() => onNavigate(isAdmin ? "/class" : "/progress")}>{isAdmin ? "Quản lý lớp" : "Tiến độ"}</button>
-        <button type="button" onClick={() => onNavigate("/course/T")}>Thi thử</button>
+        <button type="button" aria-current={window.location.pathname === "/" ? "page" : undefined} onClick={onNavigateHome}>Kho học liệu</button>
+        <button type="button" aria-current={window.location.pathname === "/progress" || window.location.pathname === "/class" ? "page" : undefined} onClick={() => onNavigate(isAdmin ? "/class" : "/progress")}>{isAdmin ? "Quản lý lớp" : "Tiến độ"}</button>
+        <button type="button" aria-current={window.location.pathname === "/course/T" ? "page" : undefined} onClick={() => onNavigate("/course/T")}>Thi thử</button>
       </nav>
 
       <SearchField
@@ -150,9 +182,16 @@ export default function TopNavbar({
         <button
           type="button"
           className="navbar-account-trigger"
+          ref={accountTriggerRef}
           aria-haspopup="menu"
           aria-expanded={accountMenuOpen}
           onClick={() => setAccountMenuOpen((open) => !open)}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowDown") {
+              event.preventDefault();
+              setAccountMenuOpen(true);
+            }
+          }}
           title={user.fullName}
         >
           <span className="navbar-avatar" aria-hidden="true">{(user.fullName || "U").slice(0, 1).toLocaleUpperCase("vi-VN")}</span>
@@ -162,7 +201,7 @@ export default function TopNavbar({
           </span>
         </button>
         {accountMenuOpen && (
-          <div className="navbar-account-menu" role="menu" aria-label="Tài khoản">
+          <div className="navbar-account-menu" ref={accountMenuRef} role="menu" aria-label="Tài khoản" onKeyDown={handleAccountKeyDown}>
             <button type="button" role="menuitem" onClick={() => {
               setAccountMenuOpen(false);
               onNavigate(isAdmin ? "/class" : "/progress");

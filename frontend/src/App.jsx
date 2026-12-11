@@ -163,6 +163,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">Bỏ qua điều hướng đến nội dung chính</a>
       <TopNavbar
         tree={tree}
         user={user}
@@ -189,7 +190,7 @@ export default function App() {
           onOpenCourse={(courseId) => navigateFromSidebar(`/course/${encodeURIComponent(courseId)}`)}
           onOpenChapter={(courseId, chapterId) => navigateFromSidebar(`/chapter/${encodeURIComponent(courseId)}/${encodeURIComponent(chapterId)}`)}
         />
-        <main className="app-main w-full min-w-0">
+        <main id="main-content" className="app-main w-full min-w-0" tabIndex="-1">
           <AppBreadcrumbs items={breadcrumbs} onNavigate={navigateFromSidebar} />
           {treeError && <p className="alert alert-error route-alert" role="alert">Không tải được cây khóa học: {treeError}</p>}
           {progressError && <p className="alert alert-error route-alert" role="alert">Không tải được tiến độ học tập: {progressError}</p>}
