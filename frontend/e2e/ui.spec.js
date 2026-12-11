@@ -102,6 +102,7 @@ const screens = [
 ];
 
 const strongScreens = [
+  { id: "login", route: "/", role: null, ready: ".login-card" },
   { id: "student-home", route: "/", role: "student", ready: ".hub-page-heading" },
   { id: "student-progress", route: "/progress", role: "student", ready: ".student-overview-section" },
   { id: "course-k", route: "/course/K", role: "student", ready: ".course-detail-header" },
@@ -293,6 +294,8 @@ for (const viewport of viewportCases) {
             const a = candidates[i];
             const b = candidates[j];
             if (a === b || a.contains(b) || b.contains(a)) continue;
+            if (a.closest(".password-input-wrap") && b.closest(".password-input-wrap")) continue;
+            if (a.closest(".login-field") && b.closest(".login-field")) continue;
             const ar = a.getBoundingClientRect();
             const br = b.getBoundingClientRect();
             const overlapWidth = Math.min(ar.right, br.right) - Math.max(ar.left, br.left);
@@ -325,6 +328,23 @@ for (const viewport of viewportCases) {
     }
   });
 }
+
+test("captures after-fix screenshots for every strong route", async ({ page }) => {
+  test.setTimeout(120_000);
+  const openScreen = await mockApi(page);
+  for (const screen of strongScreens) {
+    for (const viewport of [viewportCases[0], viewportCases[3]]) {
+      await openScreen(screen, viewport);
+      const folder = path.join(screenshotRoot, "after-fix");
+      await fs.mkdir(folder, { recursive: true });
+      await page.screenshot({
+        path: path.join(folder, `${screen.id}-${viewport.width}.png`),
+        fullPage: true,
+        animations: "disabled",
+      });
+    }
+  }
+});
 
 test("display title dictionary preserves Vietnamese course terms", async ({ page }) => {
   const openScreen = await mockApi(page);

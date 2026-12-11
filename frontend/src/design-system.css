@@ -469,6 +469,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; }
 
 @media (max-width: 1160px) {
+  .navbar-account-label { display: none; }
   .top-navbar { grid-template-columns: auto minmax(0, 1fr) minmax(160px, 210px) auto; gap: 13px; padding-inline: 22px; }
   .navbar-tabs { gap: 2px; }
   .navbar-tabs button { padding-inline: 9px; font-size: 12px; }
@@ -1148,7 +1149,7 @@ p, li { text-wrap: pretty; }
   .answer-progress-label { flex-wrap: wrap; }
 }
 @media (max-width: 620px) {
-  .top-navbar { top: 8px; right: 8px; left: 8px; height: 56px; min-height: 56px; border-radius: 16px; }
+  .top-navbar { top: 0; right: 0; left: 0; height: var(--navbar-height); min-height: var(--navbar-height); border-radius: 0; }
   .app-layout { padding-top: 64px; }
   .course-sidebar { top: 64px; }
   .navbar-brand-copy small { display: none; }
