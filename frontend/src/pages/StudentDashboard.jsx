@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { toSentenceCase } from "../utils/text.js";
+import { getTopicDisplayTitle, getChapterDisplayTitle } from "../displayTitles.js";
 
 function collectTopics(tree) {
   return tree.flatMap((course) =>
@@ -102,7 +102,7 @@ export default function StudentDashboard({ user, tree, progress, progressLoading
             <span className="pill pill-light">LỘ TRÌNH CỦA BẠN</span>
             {continueTopic && <span className="continue-course">{continueTopic.courseId} · {continueTopic.chapterId}</span>}
           </div>
-          <h3>{continueTopic ? `${continueTopic.id}: ${toSentenceCase(continueTopic.name)}` : "Chọn một khóa học để bắt đầu"}</h3>
+          <h3>{continueTopic ? `${continueTopic.id}: ${getTopicDisplayTitle(continueTopic.id, continueTopic.name)}` : "Chọn một khóa học để bắt đầu"}</h3>
           <p>{continueTopic ? "Tiếp tục chuyên đề gần nhất hoặc chọn khóa học trong Kho học liệu để bắt đầu." : "Các chuyên đề sẽ xuất hiện khi dữ liệu học liệu được nạp vào hệ thống."}</p>
           <div className="continue-progress">
             <div className="progress-caption">
@@ -154,7 +154,7 @@ export default function StudentDashboard({ user, tree, progress, progressLoading
                   <div className="chapter-progress-row" key={chapter.id}>
                     <div className="chapter-progress-meta">
                       <span className="chapter-number">{String(index + 1).padStart(2, "0")}</span>
-                      <span className="chapter-name">{toSentenceCase(chapter.name)}</span>
+                      <span className="chapter-name">{getChapterDisplayTitle(chapter.id, chapter.name)}</span>
                       <strong>{chapterProgress}%</strong>
                     </div>
                     <div className="progress-track progress-track-muted"><span style={{ width: `${chapterProgress}%` }} /></div>

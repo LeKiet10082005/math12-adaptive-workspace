@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { toSentenceCase } from "../utils/text.js";
+import { getCourseDisplayTitle, getChapterDisplayTitle } from "../displayTitles.js";
 
 export default function CourseSidebar({
   tree,
@@ -50,7 +50,7 @@ export default function CourseSidebar({
                   }}
                 >
                   <span className="sidebar-course-code">{course.id}</span>
-                  <span className="sidebar-course-name">{toSentenceCase(course.name)}</span>
+                  <span className="sidebar-course-name">{getCourseDisplayTitle(course.id, course.name)}</span>
                 </button>
                 {!collapsed && chapters.length > 0 && (
                   <button
@@ -79,7 +79,7 @@ export default function CourseSidebar({
                           onClick={() => onOpenChapter(course.id, chapter.id)}
                         >
                           <span className="sidebar-chapter-code">{chapter.id}</span>
-                          <span>{toSentenceCase(chapter.name)}</span>
+                          <span>{getChapterDisplayTitle(chapter.id, chapter.name)}</span>
                         </button>
                       ))}
                     </div>

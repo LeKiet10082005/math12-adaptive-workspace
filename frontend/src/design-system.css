@@ -317,7 +317,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .bar-green { background: #4b8b63; }
 .table-scroll { overflow: auto; border: 1px solid #e5ebe6; border-radius: 12px; }
 .data-table { width: 100%; min-width: 790px; border-collapse: collapse; text-align: left; }
-.data-table th { padding: 13px 14px; border-bottom: 1px solid #e2e9e3; color: #5d7063; background: #f6f9f6; font-size: 10px; font-weight: 750; letter-spacing: .055em; text-transform: uppercase; }
+.data-table th { padding: 13px 14px; border-bottom: 1px solid #e2e9e3; color: #5d7063; background: #f6f9f6; font-size: 10px; font-weight: 750; letter-spacing: .055em; }
 .data-table td { padding: 14px; border-bottom: 1px solid #edf1ed; color: #45564b; font-size: 12px; line-height: 1.45; }
 .data-table td strong { color: var(--ink); font-size: 13px; }
 .data-table tbody tr:last-child td { border-bottom: 0; }
@@ -1001,8 +1001,6 @@ p, li { line-height: 1.6 !important; }
 body { background: var(--canvas); }
 h1, h2, h3, h4 { text-wrap: balance; }
 p, li { text-wrap: pretty; }
-* { text-transform: none; }
-h1, h2, h3, h4, h5, h6 { text-transform: none; }
 .top-navbar {
   position: sticky;
   top: 0;

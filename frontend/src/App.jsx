@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { authApi, coursesApi, errorMessage, studentApi } from "./api/client.js";
 import TopNavbar from "./components/TopNavbar.jsx";
 import BrandMark from "./components/BrandMark.jsx";
-import { toSentenceCase } from "./utils/text.js";
+import { getCourseDisplayTitle, getChapterDisplayTitle, getTopicDisplayTitle } from "./displayTitles.js";
 import CourseSidebar from "./components/CourseSidebar.jsx";
 import AppBreadcrumbs from "./components/AppBreadcrumbs.jsx";
 import Login from "./pages/Login.jsx";
@@ -14,7 +14,7 @@ import CourseDetailPage from "./pages/CourseDetailPage.jsx";
 import ChapterTopicsPage from "./pages/ChapterTopicsPage.jsx";
 
 function withoutComplexNumbers(tree) {
-  const normalize = (value) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const normalize = (value) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleUpperCase("vi-VN");
   return tree
     .filter((course) => !normalize(course.name).includes("so phuc"))
     .map((course) => ({
@@ -258,21 +258,21 @@ function getBreadcrumbs(route, context, isAdmin) {
   if (route.kind === "progress") return [...items, { label: isAdmin ? "Quản lý lớp" : "Tiến độ học tập" }];
   if (route.kind === "class") return [...items, { label: "Quản lý lớp" }];
   if (route.kind === "course") {
-    return [...items, { label: context.course ? `${context.course.id} · ${toSentenceCase(context.course.name)}` : route.courseId }];
+    return [...items, { label: context.course ? getCourseDisplayTitle(context.course.id, context.course.name) : route.courseId }];
   }
   if (route.kind === "chapter") {
     return [
       ...items,
-      { label: context.course ? `${context.course.id} · ${toSentenceCase(context.course.name)}` : route.courseId, path: `/course/${encodeURIComponent(route.courseId)}` },
-      { label: context.chapter ? `${context.chapter.id} · ${toSentenceCase(context.chapter.name)}` : route.chapterId },
+      { label: context.course ? getCourseDisplayTitle(context.course.id, context.course.name) : route.courseId, path: `/course/${encodeURIComponent(route.courseId)}` },
+      { label: context.chapter ? getChapterDisplayTitle(context.chapter.id, context.chapter.name) : route.chapterId },
     ];
   }
   if (route.kind === "topic") {
     return [
       ...items,
-      ...(context.course ? [{ label: `${context.course.id} · ${toSentenceCase(context.course.name)}`, path: `/course/${encodeURIComponent(context.course.id)}` }] : []),
-      ...(context.chapter ? [{ label: `${context.chapter.id} · ${toSentenceCase(context.chapter.name)}`, path: `/chapter/${encodeURIComponent(context.course?.id || route.courseId)}/${encodeURIComponent(context.chapter.id)}` }] : []),
-      { label: context.topic ? `${context.topic.id} · ${toSentenceCase(context.topic.name)}` : route.topicId },
+      ...(context.course ? [{ label: getCourseDisplayTitle(context.course.id, context.course.name), path: `/course/${encodeURIComponent(context.course.id)}` }] : []),
+      ...(context.chapter ? [{ label: getChapterDisplayTitle(context.chapter.id, context.chapter.name), path: `/chapter/${encodeURIComponent(context.course?.id || route.courseId)}/${encodeURIComponent(context.chapter.id)}` }] : []),
+      { label: context.topic ? getTopicDisplayTitle(context.topic.id, context.topic.name) : route.topicId },
     ];
   }
   return items;

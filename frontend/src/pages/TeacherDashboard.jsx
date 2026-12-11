@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { adminApi, errorMessage } from "../api/client.js";
-import { toSentenceCase } from "../utils/text.js";
+import { getTopicDisplayTitle } from "../displayTitles.js";
 
 const GROUP_FILTER_ALL = "";
 
@@ -138,7 +138,7 @@ export default function TeacherDashboard({ tree }) {
           <span>Chuyên đề</span>
           <select value={topicId} onChange={(event) => setTopicId(event.target.value)} disabled={!topics.length}>
             {topics.length ? topics.map((topic) => (
-              <option key={topic.id} value={topic.id}>{topic.id} · {toSentenceCase(topic.name)}</option>
+              <option key={topic.id} value={topic.id}>{topic.id} · {getTopicDisplayTitle(topic.id, topic.name)}</option>
             )) : <option value="">Chưa có chuyên đề</option>}
           </select>
         </label>
@@ -188,7 +188,7 @@ export default function TeacherDashboard({ tree }) {
 
       <section className="surface-card table-card" aria-busy={loading}>
         <div className="card-heading">
-          <div><p className="eyebrow">CHI TIẾT HỌC SINH</p><h3>{toSentenceCase(topics.find((topic) => topic.id === topicId)?.name || "Danh sách học sinh")}</h3></div>
+          <div><p className="eyebrow">CHI TIẾT HỌC SINH</p><h3>{getTopicDisplayTitle(topicId, topics.find((topic) => topic.id === topicId)?.name || "Danh sách học sinh")}</h3></div>
           <span className="heading-badge">{rows.length} HỌC SINH</span>
         </div>
         {loading && <p className="table-loading" role="status">Đang cập nhật dữ liệu theo bộ lọc...</p>}

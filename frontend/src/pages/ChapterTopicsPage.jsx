@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { toSentenceCase } from "../utils/text.js";
+import { getChapterDisplayTitle, getTopicDisplayTitle } from "../displayTitles.js";
 
 const FILTERS = [
   { id: "all", label: "Tất cả" },
@@ -41,7 +41,7 @@ export default function ChapterTopicsPage({ course, chapter, progress, onBack, o
       <section className="chapter-summary">
         <div>
           <p className="eyebrow">CHƯƠNG {chapter.id}</p>
-          <h1>{toSentenceCase(chapter.name)}</h1>
+          <h1>{getChapterDisplayTitle(chapter.id, chapter.name)}</h1>
           <p>{topics.length} chuyên đề · {completed} đã hoàn thành</p>
         </div>
         <div className="chapter-summary-progress">
@@ -92,7 +92,7 @@ export default function ChapterTopicsPage({ course, chapter, progress, onBack, o
               <article className="topic-card" key={topic.id}>
                 <div className="topic-card-code">{topic.id}</div>
                 <div className="topic-card-main">
-                  <h2>{toSentenceCase(topic.name)}</h2>
+                  <h2>{getTopicDisplayTitle(topic.id, topic.name)}</h2>
                   <div className="topic-card-meta">
                     <span className="tabular-nums">{item?.viewCount || 0} lượt xem</span>
                     <span className={`topic-status ${status.id}`}>

@@ -301,6 +301,8 @@ for (const viewport of viewportCases) {
               overlaps.push({
                 a: a.textContent?.trim().slice(0, 50) || a.getAttribute("aria-label") || a.className,
                 b: b.textContent?.trim().slice(0, 50) || b.getAttribute("aria-label") || b.className,
+                aRect: ar.toJSON(),
+                bRect: br.toJSON(),
               });
             }
           }
@@ -323,6 +325,26 @@ for (const viewport of viewportCases) {
     }
   });
 }
+
+test("display title dictionary preserves Vietnamese course terms", async ({ page }) => {
+  const openScreen = await mockApi(page);
+  for (const screen of strongScreens) {
+    await openScreen(screen, viewportCases[0]);
+    const titles = await page.evaluate(() =>
+      [...document.querySelectorAll("h1,h2,h3,strong,option,small")]
+        .map((element) => element.textContent?.trim())
+        .filter(Boolean)
+    );
+    for (const title of titles) {
+      expect(title).not.toContain("Khóa k");
+      expect(title).not.toContain("Khóa i");
+      expect(title).not.toContain("phần ii");
+      expect(title).not.toContain("thptqg");
+      expect(title).not.toContain("bayes");
+      expect(title).not.toContain("oxyz");
+    }
+  }
+});
 
 test("all primary screens have no serious or critical axe violations", async ({ page }) => {
   const openScreen = await mockApi(page);

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import BrandMark from "./BrandMark.jsx";
-import { toSentenceCase } from "../utils/text.js";
+import { getCourseDisplayTitle, getChapterDisplayTitle, getTopicDisplayTitle } from "../displayTitles.js";
 
 function normalize(value) {
-  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleUpperCase("vi-VN");
 }
 
 function SearchField({ query, setQuery, results, onOpenTopic, inputRef }) {
@@ -35,8 +35,8 @@ function SearchField({ query, setQuery, results, onOpenTopic, inputRef }) {
               }}
             >
               <span>{topic.id}</span>
-              <strong>{toSentenceCase(topic.name)}</strong>
-              <small>{course.id} · {toSentenceCase(chapter.name)}</small>
+              <strong>{getTopicDisplayTitle(topic.id, topic.name)}</strong>
+              <small>{getCourseDisplayTitle(course.id, course.name)} · {getChapterDisplayTitle(chapter.id, chapter.name)}</small>
             </button>
           ))}
           {!results.length && <p>Không tìm thấy nội dung phù hợp.</p>}
@@ -77,7 +77,7 @@ export default function TopNavbar({
 
   useEffect(() => {
     const handleShortcut = (event) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLocaleUpperCase("vi-VN") === "K") {
         event.preventDefault();
         setMobileSearchOpen(true);
         window.requestAnimationFrame(() => inputRef.current?.focus());

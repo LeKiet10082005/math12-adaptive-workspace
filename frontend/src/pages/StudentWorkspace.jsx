@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { errorMessage, topicsApi } from "../api/client.js";
 import PdfSplitViewer, { getDocumentUrl } from "../components/PdfSplitViewer.jsx";
 import AnswerSheet from "../components/AnswerSheet.jsx";
-import { toSentenceCase } from "../utils/text.js";
+import { getTopicDisplayTitle } from "../displayTitles.js";
 
 export default function StudentWorkspace({
   user,
@@ -110,7 +110,7 @@ export default function StudentWorkspace({
         <section className="workspace-title">
           <div>
             <p className="eyebrow">{topic.topic.id} · BÀI HỌC</p>
-            <h1>{toSentenceCase(topic.topic.name)}</h1>
+            <h1>{getTopicDisplayTitle(topic.topic.id, topic.topic.name)}</h1>
           </div>
           {topic.homeworkSubmitted && (
             <span className="status-tag status-done">

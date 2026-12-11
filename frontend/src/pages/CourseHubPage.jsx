@@ -1,4 +1,4 @@
-import { toSentenceCase } from "../utils/text.js";
+import { getCourseDisplayTitle, getChapterDisplayTitle, getTopicDisplayTitle } from "../displayTitles.js";
 
 const CORE_COURSE_IDS = ["K", "I", "E", "T"];
 const EXAM_COURSE_IDS = ["P2", "P3", "DE_SO"];
@@ -40,12 +40,12 @@ function CourseCard({ course, progress, onOpenCourse }) {
   const metrics = courseMetrics(course, progress);
   const upcoming = metrics.topics === 0;
   return (
-    <button className={`course-card course-card-${course.id.toLowerCase()} ${upcoming ? "is-upcoming" : ""}`} type="button" onClick={() => onOpenCourse(course.id)}>
+    <button className={`course-card course-card-${course.id === "DE_SO" ? "de_so" : course.id === "P2" ? "p2" : course.id === "P3" ? "p3" : course.id === "K" ? "k" : course.id === "I" ? "i" : course.id === "E" ? "e" : "t"} ${upcoming ? "is-upcoming" : ""}`} type="button" onClick={() => onOpenCourse(course.id)}>
       <div className="course-card-top">
         <span className="course-code-badge">KHÓA {course.id}</span>
         <span className="course-count-label">{metrics.chapters} chương · {metrics.topics} chuyên đề</span>
       </div>
-      <h3>{toSentenceCase(course.name)}</h3>
+      <h3>{getCourseDisplayTitle(course.id, course.name)}</h3>
       <p>{COURSE_DESCRIPTIONS[course.id] || "Khám phá lộ trình học tập và các chuyên đề của khóa học."}</p>
       <div className="course-card-progress">
         {upcoming ? <div><span>Nội dung học</span><strong>Sắp ra mắt</strong></div> :
@@ -110,7 +110,7 @@ export default function CourseHubPage({ tree, progress, onOpenCourse, onOpenTopi
       <section className="continue-banner" aria-label="Tiếp tục học gần nhất">
         <div className="continue-banner-copy">
           <p className="eyebrow">LỘ TRÌNH ĐANG TIẾP TỤC</p>
-          <h2>{continueTopic ? `${continueTopic.id}: ${toSentenceCase(continueTopic.name)}` : "Chọn một khóa học để bắt đầu"}</h2>
+          <h2>{continueTopic ? `${continueTopic.id}: ${getTopicDisplayTitle(continueTopic.id, continueTopic.name)}` : "Chọn một khóa học để bắt đầu"}</h2>
           <p>{continueTopic ? `${continueTopic.courseId} · ${continueTopic.chapterId}` : "Khám phá lộ trình học Toán 12 của bạn."}</p>
         </div>
         <div className="continue-banner-progress">

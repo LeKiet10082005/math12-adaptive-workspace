@@ -180,7 +180,7 @@ button:disabled { cursor: not-allowed; }
 .bar-blue { background: #4a63e7; }.bar-violet { background: #9162df; }.bar-green { background: #24a77a; }
 .table-scroll { overflow: auto; }
 .data-table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
-.data-table th { padding: 10px 11px; border-bottom: 1px solid #edf0f5; color: #909bae; font-size: 8px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+.data-table th { padding: 10px 11px; border-bottom: 1px solid #edf0f5; color: #909bae; font-size: 8px; font-weight: 750; letter-spacing: .06em; }
 .data-table td { padding: 12px 11px; border-bottom: 1px solid #f0f2f6; color: #66738b; font-size: 9px; }
 .data-table td strong { color: #26334e; font-weight: 650; }
 .class-tag { color: #5467c4; }
