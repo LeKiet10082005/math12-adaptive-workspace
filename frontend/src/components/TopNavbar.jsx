@@ -126,58 +126,62 @@ export default function TopNavbar({
 
   return (
     <header className={`top-navbar ${mobileSearchOpen ? "is-search-open" : ""}`}>
-      <button
-        className="navbar-menu-toggle"
-        type="button"
-        aria-label={sidebarExpanded ? "Thu gọn điều hướng" : "Mở điều hướng"}
-        aria-expanded={sidebarExpanded}
-        onClick={onToggleSidebar}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-      </button>
-      <button
-        className="navbar-brand"
-        type="button"
-        onClick={onNavigateHome}
-      >
-        <BrandMark className="navbar-brand-mark" />
-        <span className="navbar-brand-copy"><strong>Toán 12</strong><small>EDTECHMATH12</small></span>
-      </button>
+      <div className="navbar-brand-group">
+        <button
+          className="navbar-menu-toggle"
+          type="button"
+          aria-label={sidebarExpanded ? "Thu gọn điều hướng" : "Mở điều hướng"}
+          aria-expanded={sidebarExpanded}
+          onClick={onToggleSidebar}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+        <button
+          className="navbar-brand"
+          type="button"
+          onClick={onNavigateHome}
+        >
+          <BrandMark className="navbar-brand-mark" />
+          <span className="navbar-brand-copy"><strong>Toán 12</strong><small>EDTECHMATH12</small></span>
+        </button>
+      </div>
 
-      <nav className="navbar-pills" aria-label="Điều hướng chính">
-        <button type="button" aria-current={window.location.pathname === "/" ? "page" : undefined} onClick={onNavigateHome}>Kho học liệu</button>
-        <button type="button" aria-current={window.location.pathname === "/progress" || window.location.pathname === "/class" ? "page" : undefined} onClick={() => onNavigate(isAdmin ? "/class" : "/progress")}>{isAdmin ? "Quản lý lớp" : "Tiến độ"}</button>
-        <button type="button" aria-current={window.location.pathname === "/course/T" ? "page" : undefined} onClick={() => onNavigate("/course/T")}>Thi thử</button>
-      </nav>
+      <div className="navbar-nav-search-group">
+        <nav className="navbar-pills" aria-label="Điều hướng chính">
+          <button type="button" aria-current={window.location.pathname === "/" ? "page" : undefined} onClick={onNavigateHome}>Kho học liệu</button>
+          <button type="button" aria-current={window.location.pathname === "/progress" || window.location.pathname === "/class" ? "page" : undefined} onClick={() => onNavigate(isAdmin ? "/class" : "/progress")}>{isAdmin ? "Quản lý lớp" : "Tiến độ"}</button>
+          <button type="button" aria-current={window.location.pathname === "/course/T" ? "page" : undefined} onClick={() => onNavigate("/course/T")}>Thi thử</button>
+        </nav>
 
-      <SearchField
-        query={query}
-        setQuery={setQuery}
-        results={results}
-        onOpenTopic={(...args) => {
-          setMobileSearchOpen(false);
-          onOpenTopic(...args);
-        }}
-        inputRef={inputRef}
-      />
-      <button
-        type="button"
-        className={`navbar-search-toggle ${mobileSearchOpen ? "is-active" : ""}`}
-        aria-label={mobileSearchOpen ? "Đóng tìm kiếm" : "Mở tìm kiếm chuyên đề"}
-        aria-expanded={mobileSearchOpen}
-        onClick={() => {
-          if (mobileSearchOpen) {
-            setQuery("");
+        <SearchField
+          query={query}
+          setQuery={setQuery}
+          results={results}
+          onOpenTopic={(...args) => {
             setMobileSearchOpen(false);
-            inputRef.current?.blur();
-          } else {
-            setMobileSearchOpen(true);
-            window.requestAnimationFrame(() => inputRef.current?.focus());
-          }
-        }}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
-      </button>
+            onOpenTopic(...args);
+          }}
+          inputRef={inputRef}
+        />
+        <button
+          type="button"
+          className={`navbar-search-toggle ${mobileSearchOpen ? "is-active" : ""}`}
+          aria-label={mobileSearchOpen ? "Đóng tìm kiếm" : "Mở tìm kiếm chuyên đề"}
+          aria-expanded={mobileSearchOpen}
+          onClick={() => {
+            if (mobileSearchOpen) {
+              setQuery("");
+              setMobileSearchOpen(false);
+              inputRef.current?.blur();
+            } else {
+              setMobileSearchOpen(true);
+              window.requestAnimationFrame(() => inputRef.current?.focus());
+            }
+          }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
+        </button>
+      </div>
       <div className="navbar-user">
         <button
           type="button"
@@ -204,7 +208,7 @@ export default function TopNavbar({
           <div className="navbar-account-menu" ref={accountMenuRef} role="menu" aria-label="Tài khoản" onKeyDown={handleAccountKeyDown}>
             <button type="button" role="menuitem" onClick={() => {
               setAccountMenuOpen(false);
-              onNavigate(isAdmin ? "/class" : "/progress");
+              onNavigate("/profile");
             }}>Hồ sơ</button>
             <button type="button" role="menuitem" onClick={() => {
               setAccountMenuOpen(false);

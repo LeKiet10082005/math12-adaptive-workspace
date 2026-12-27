@@ -26,10 +26,11 @@ function collectTopics(tree) {
 }
 
 function courseMetrics(course, progress) {
-  const topics = (course.chapters || []).flatMap((chapter) => chapter.topics || []);
+  const chapters = Array.isArray(course.chapters) ? course.chapters : [];
+  const topics = chapters.flatMap((chapter) => Array.isArray(chapter.topics) ? chapter.topics : []);
   const completed = topics.filter((topic) => getProgress(progress, topic.id)?.submitted).length;
   return {
-    chapters: (course.chapters || []).length,
+    chapters: chapters.length,
     topics: topics.length,
     completed,
     percent: topics.length ? Math.round((completed / topics.length) * 100) : 0,
@@ -39,11 +40,15 @@ function courseMetrics(course, progress) {
 function CourseCard({ course, progress, onOpenCourse }) {
   const metrics = courseMetrics(course, progress);
   const upcoming = metrics.topics === 0;
+  const countLabel = [
+    metrics.chapters > 0 ? `${metrics.chapters} chương` : "",
+    metrics.topics > 0 ? `${metrics.topics} chuyên đề` : "",
+  ].filter(Boolean).join(" · ") || "Nội dung đang cập nhật";
   return (
     <button className={`course-card course-card-${course.id === "DE_SO" ? "de_so" : course.id === "P2" ? "p2" : course.id === "P3" ? "p3" : course.id === "K" ? "k" : course.id === "I" ? "i" : course.id === "E" ? "e" : "t"} ${upcoming ? "is-upcoming" : ""}`} type="button" onClick={() => onOpenCourse(course.id)}>
       <div className="course-card-top">
         <span className="course-code-badge">KHÓA {course.id}</span>
-        <span className="course-count-label">{metrics.chapters} chương · {metrics.topics} chuyên đề</span>
+        <span className="course-count-label">{countLabel}</span>
       </div>
       <h3>{getCourseDisplayTitle(course.id, course.name)}</h3>
       <p>{COURSE_DESCRIPTIONS[course.id] || "Khám phá lộ trình học tập và các chuyên đề của khóa học."}</p>

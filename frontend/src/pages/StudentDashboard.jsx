@@ -2,9 +2,9 @@ import { useMemo } from "react";
 import { getTopicDisplayTitle, getChapterDisplayTitle } from "../displayTitles.js";
 
 function collectTopics(tree) {
-  return tree.flatMap((course) =>
-    course.chapters.flatMap((chapter) =>
-      chapter.topics.map((topic) => ({ ...topic, courseId: course.id, chapterId: chapter.id }))
+  return (tree || []).flatMap((course) =>
+    (course.chapters || []).flatMap((chapter) =>
+      (chapter.topics || []).map((topic) => ({ ...topic, courseId: course.id, chapterId: chapter.id }))
     )
   );
 }
@@ -12,11 +12,21 @@ function collectTopics(tree) {
 function ScoreChart({ data }) {
   if (data.length < 3) {
     const remaining = 3 - data.length;
+    const message = data.length
+      ? `Làm thêm ${remaining} bài để xem xu hướng điểm của bạn.`
+      : "Nộp bài ở một chuyên đề để xem biểu đồ điểm của bạn.";
     return (
       <div className="chart-empty">
-        {data.length
-          ? `Làm thêm ${remaining} bài để xem xu hướng điểm của bạn.`
-          : "Nộp bài ở một chuyên đề để xem biểu đồ điểm của bạn."}
+        <svg viewBox="0 0 160 112" aria-hidden="true" focusable="false">
+          <path d="M23 91.5h116M34 82V60m31 22V43m31 39V54m31 28V25" />
+          <path d="m29 52 34-19 31 12 37-27" />
+          <circle cx="29" cy="52" r="3.5" />
+          <circle cx="63" cy="33" r="3.5" />
+          <circle cx="94" cy="45" r="3.5" />
+          <circle cx="131" cy="18" r="3.5" />
+        </svg>
+        <strong>Biểu đồ điểm đang chờ bạn</strong>
+        <span>{message}</span>
       </div>
     );
   }
@@ -66,7 +76,7 @@ function MetricCard({ label, value, detail, icon, accent }) {
       <span className={`metric-icon ${accent || ""}`}>{icon}</span>
       <div>
         <span className="metric-label">{label}</span>
-        <strong className="metric-value">{value}</strong>
+        <strong className="metric-value tabular-nums">{value}</strong>
         <span className="metric-detail">{detail}</span>
       </div>
     </article>
@@ -90,6 +100,7 @@ export default function StudentDashboard({ user, tree, progress, progressLoading
     .sort((a, b) => new Date(a.lastAccessed || 0) - new Date(b.lastAccessed || 0))
     .slice(-6);
   const foundations = tree.find((course) => course.id === "K");
+  const foundationChapters = Array.isArray(foundations?.chapters) ? foundations.chapters : [];
   const examTopic = allTopics.find((topic) => topic.courseId === "T")
     || allTopics.find((topic) => topic.courseId === "DE_SO");
 
@@ -124,7 +135,7 @@ export default function StudentDashboard({ user, tree, progress, progressLoading
         </article>
         <article className="focus-card">
           <span className="focus-overline">Điểm trung bình</span>
-          <div className="focus-score">{averageScore === null ? "—" : averageScore}<small>{averageScore === null ? "" : "%"}</small></div>
+          <div className="focus-score tabular-nums">{averageScore === null ? "—" : averageScore}<small>{averageScore === null ? "" : "%"}</small></div>
           <p>{loading ? "Đang đồng bộ tiến độ..." : averageScore === null ? "Nộp bài để xem kết quả học tập." : `Tính trên ${submittedScores.length} bài đã nộp.`}</p>
           <div className="focus-progress" role="progressbar" aria-label="Điểm trung bình" aria-valuemin={0} aria-valuemax={100} aria-valuenow={averageScore === null ? 0 : averageScore}>
             <span style={{ width: `${averageScore === null ? 0 : averageScore}%` }} />
@@ -148,14 +159,15 @@ export default function StudentDashboard({ user, tree, progress, progressLoading
       <section className="dashboard-content-grid">
         <article className="surface-card chapter-progress-card">
           <div className="card-heading">
-            <div><p className="eyebrow">KHÓA K · KIẾN THỨC NỀN TẢNG</p><h3>Tiến độ theo 6 chương Toán 12</h3></div>
-            <span className="heading-badge">6 CHƯƠNG</span>
+            <div><p className="eyebrow">KHÓA K · KIẾN THỨC NỀN TẢNG</p><h3>Tiến độ theo {foundationChapters.length || "—"} chương Toán 12</h3></div>
+            <span className="heading-badge tabular-nums">{foundationChapters.length || "—"} CHƯƠNG</span>
           </div>
-          {foundations?.chapters?.length ? (
+          {foundationChapters.length ? (
             <div className="chapter-progress-list">
-              {foundations.chapters.slice(0, 6).map((chapter, index) => {
-                const chapterProgress = chapter.topics.length
-                  ? Math.round(chapter.topics.reduce((sum, topic) => sum + (progressByTopic.get(topic.id)?.completionPercent || 0), 0) / chapter.topics.length)
+              {foundationChapters.slice(0, 6).map((chapter, index) => {
+                const chapterTopics = Array.isArray(chapter.topics) ? chapter.topics : [];
+                const chapterProgress = chapterTopics.length
+                  ? Math.round(chapterTopics.reduce((sum, topic) => sum + (progressByTopic.get(topic.id)?.completionPercent || 0), 0) / chapterTopics.length)
                   : 0;
                 return (
                   <div className="chapter-progress-row" key={chapter.id}>

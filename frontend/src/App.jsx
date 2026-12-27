@@ -12,6 +12,7 @@ import TeacherDashboard from "./pages/TeacherDashboard.jsx";
 import CourseHubPage from "./pages/CourseHubPage.jsx";
 import CourseDetailPage from "./pages/CourseDetailPage.jsx";
 import ChapterTopicsPage from "./pages/ChapterTopicsPage.jsx";
+import ProfilePage from "./pages/ProfilePage.jsx";
 
 function withoutComplexNumbers(tree) {
   const normalize = (value) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleUpperCase("vi-VN");
@@ -33,10 +34,16 @@ export default function App() {
   const [loading, setLoading] = useState(!!localStorage.getItem("token"));
   const [tree, setTree] = useState([]);
   const [treeError, setTreeError] = useState("");
+  const [treeLoading, setTreeLoading] = useState(false);
+  const [treeVersion, setTreeVersion] = useState(0);
   const [progress, setProgress] = useState([]);
   const [progressError, setProgressError] = useState("");
   const [progressLoading, setProgressLoading] = useState(false);
   const [progressVersion, setProgressVersion] = useState(0);
+  const [submissions, setSubmissions] = useState([]);
+  const [submissionsError, setSubmissionsError] = useState("");
+  const [submissionsLoading, setSubmissionsLoading] = useState(false);
+  const [submissionsVersion, setSubmissionsVersion] = useState(0);
   const [route, setRoute] = useState(() => parseRoute(window.location.pathname));
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -64,13 +71,24 @@ export default function App() {
 
   useEffect(() => {
     if (!user) return;
+    let active = true;
+    setTreeLoading(true);
+    setTreeError("");
     coursesApi.tree()
       .then((response) => {
-        setTree(withoutComplexNumbers(response.data));
-        setTreeError("");
+        if (active) {
+          setTree(withoutComplexNumbers(response.data));
+          setTreeError("");
+        }
       })
-      .catch((error) => setTreeError(errorMessage(error)));
-  }, [user]);
+      .catch((error) => {
+        if (active) setTreeError(errorMessage(error));
+      })
+      .finally(() => {
+        if (active) setTreeLoading(false);
+      });
+    return () => { active = false; };
+  }, [user, treeVersion]);
 
   useEffect(() => {
     if (!user || user.role === "admin") {
@@ -94,6 +112,31 @@ export default function App() {
       });
     return () => { active = false; };
   }, [user, progressVersion]);
+
+  useEffect(() => {
+    if (!user || user.role === "admin" || route.kind !== "profile") {
+      if (!user || user.role === "admin") {
+        setSubmissions([]);
+        setSubmissionsError("");
+      }
+      setSubmissionsLoading(false);
+      return;
+    }
+    let active = true;
+    setSubmissionsLoading(true);
+    setSubmissionsError("");
+    studentApi.submissions()
+      .then((response) => {
+        if (active) setSubmissions(response.data);
+      })
+      .catch((error) => {
+        if (active) setSubmissionsError(errorMessage(error));
+      })
+      .finally(() => {
+        if (active) setSubmissionsLoading(false);
+      });
+    return () => { active = false; };
+  }, [user, route.kind, submissionsVersion]);
 
   const navigate = (path) => {
     if (window.location.pathname !== path) window.history.pushState({}, "", path);
@@ -193,8 +236,8 @@ export default function App() {
         />
         <main id="main-content" className="app-main w-full min-w-0" tabIndex="-1">
           <AppBreadcrumbs items={breadcrumbs} onNavigate={navigateFromSidebar} />
-          {treeError && <p className="alert alert-error route-alert" role="alert">Không tải được cây khóa học: {treeError}</p>}
-          {progressError && <p className="alert alert-error route-alert" role="alert">Không tải được tiến độ học tập: {progressError}</p>}
+          {treeError && route.kind !== "profile" && <p className="alert alert-error route-alert" role="alert">Không tải được cây khóa học: {treeError}</p>}
+          {progressError && route.kind !== "profile" && <p className="alert alert-error route-alert" role="alert">Không tải được tiến độ học tập: {progressError}</p>}
 
           {route.kind === "topic" && route.topicId ? (
             <StudentWorkspace
@@ -208,7 +251,10 @@ export default function App() {
                 ? openChapter(navigationContext.course?.id || route.courseId, navigationContext.chapter.id)
                 : navigate("/")}
               onOpenTopic={openTopic}
-              onSubmitted={() => setProgressVersion((version) => version + 1)}
+              onSubmitted={() => {
+                setProgressVersion((version) => version + 1);
+                setSubmissionsVersion((version) => version + 1);
+              }}
             />
           ) : route.kind === "chapter" ? (
             <ChapterTopicsPage
@@ -227,6 +273,24 @@ export default function App() {
               progress={progress}
               onBack={() => navigate("/")}
               onOpenChapter={openChapter}
+            />
+          ) : route.kind === "profile" ? (
+            <ProfilePage
+              user={user}
+              tree={tree}
+              progress={progress}
+              submissions={submissions}
+              treeLoading={treeLoading}
+              progressLoading={progressLoading}
+              submissionsLoading={submissionsLoading}
+              treeError={treeError}
+              progressError={progressError}
+              submissionsError={submissionsError}
+              onNavigate={navigateFromSidebar}
+              onRetryTree={() => setTreeVersion((version) => version + 1)}
+              onRetryProgress={() => setProgressVersion((version) => version + 1)}
+              onRetrySubmissions={() => setSubmissionsVersion((version) => version + 1)}
+              onLogout={logout}
             />
           ) : route.kind === "progress" ? (
             isAdmin
@@ -257,6 +321,7 @@ export default function App() {
 
 function getBreadcrumbs(route, context, isAdmin) {
   const items = [{ label: "Kho học liệu", path: "/" }];
+  if (route.kind === "profile") return [...items, { label: "Hồ sơ cá nhân" }];
   if (route.kind === "progress") return [...items, { label: isAdmin ? "Quản lý lớp" : "Tiến độ học tập" }];
   if (route.kind === "class") return [...items, { label: "Quản lý lớp" }];
   if (route.kind === "course") {
@@ -283,6 +348,7 @@ function getBreadcrumbs(route, context, isAdmin) {
 function parseRoute(pathname) {
   const segments = String(pathname || "/").split("/").filter(Boolean).map(decodeURIComponentSafe);
   if (segments[0] === "courses") return { kind: "home" };
+  if (segments[0] === "profile") return { kind: "profile" };
   if (segments[0] === "progress") return { kind: "progress" };
   if (segments[0] === "class") return { kind: "class" };
   if (segments[0] === "chapter" && segments.length >= 3) {

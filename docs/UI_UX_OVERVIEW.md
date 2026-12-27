@@ -19,6 +19,9 @@ flowchart TD
     role -- Học sinh --> home[StudentDashboard]
     home --> progress[GET /student/progress]
     home --> browse[Chọn Course > Chapter > Topic]
+    shell --> profile[Hồ sơ cá nhân]
+    profile --> profileProgress[GET /student/progress]
+    profile --> submissions[GET /student/submissions]
     role -- Giáo viên --> analytics[TeacherDashboard]
     analytics --> groupList[GET /admin/class-groups]
     analytics --> filter[Chọn chuyên đề + nhóm lớp]
@@ -109,7 +112,8 @@ The class comparison chart is calculated from the filtered student rows; no char
 | PDF viewer and document tabs | `frontend/src/components/PdfSplitViewer.jsx` | Four document types and backend-controlled lock states. |
 | Answer sheet and draft | `frontend/src/components/AnswerSheet.jsx` | Three answer formats, local draft, grading feedback. |
 | Teacher analytics | `frontend/src/pages/TeacherDashboard.jsx` | Topic/group filters, API-derived charts, KPIs and roster. |
-| API client and endpoint methods | `frontend/src/api/client.js` | Axios session token and typed-by-convention endpoint groups. |
+| Student profile and submission history | `frontend/src/pages/ProfilePage.jsx` | Account summary, course progress, submission history, and account actions. |
+| API client and endpoint methods | `frontend/src/api/client.js` | Axios session token and typed-by-convention endpoint groups, including student progress and submission history. |
 | Theme and responsive layout | `frontend/src/index.css` | Navy sidebar, cards, charts, workspace, mobile behavior. |
 
 Adaptive recommendations, PDF upload/content authoring, and submission-history browsing remain outside this UI increment.

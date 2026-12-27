@@ -23,6 +23,7 @@ export const homeworkApi = {
 
 export const studentApi = {
   progress: () => api.get("/student/progress"),
+  submissions: () => api.get("/student/submissions"),
 };
 
 export const adminApi = {

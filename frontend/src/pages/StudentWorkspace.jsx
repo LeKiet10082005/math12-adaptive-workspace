@@ -155,7 +155,7 @@ export default function StudentWorkspace({
               <div className="answer-empty-actions">
                 <a
                   className="button button-primary document-action-link"
-                  href={activeDoc?.url}
+                  href={activeDoc?.url ? getDocumentUrl(activeDoc.url) : undefined}
                   download={activeDoc?.name || ""}
                   aria-disabled={!activeDoc?.url}
                   onClick={(event) => {

@@ -1,8 +1,8 @@
 import { getCourseDisplayTitle, getChapterDisplayTitle } from "../displayTitles.js";
 
 function courseStats(course, progress) {
-  const chapters = course.chapters || [];
-  const topics = chapters.flatMap((chapter) => chapter.topics || []);
+  const chapters = Array.isArray(course.chapters) ? course.chapters : [];
+  const topics = chapters.flatMap((chapter) => Array.isArray(chapter.topics) ? chapter.topics : []);
   const completed = topics.filter((topic) => progress.some((item) => item.topicId === topic.id && item.submitted)).length;
   return {
     chapterCount: chapters.length,
@@ -13,7 +13,7 @@ function courseStats(course, progress) {
 }
 
 function progressForChapter(chapter, progress) {
-  const topics = chapter.topics || [];
+  const topics = Array.isArray(chapter.topics) ? chapter.topics : [];
   const completed = topics.filter((topic) => progress.some((item) => item.topicId === topic.id && item.submitted)).length;
   return {
     topicCount: topics.length,
@@ -43,7 +43,7 @@ function ChapterCard({ course, chapter, progress, onOpenChapter }) {
         </span>
       </div>
       <h3>{getChapterDisplayTitle(chapter.id, chapter.name)}</h3>
-      <p>{stats.topicCount} chuyên đề</p>
+      <p>{stats.topicCount ? `${stats.topicCount} chuyên đề` : "Chưa có chuyên đề"}</p>
       <div className="chapter-card-progress">
         <div><span>Tiến độ</span><strong>{stats.percent}%</strong></div>
         <div className="course-progress-track"><span style={{ width: `${stats.percent}%` }} /></div>
@@ -119,8 +119,8 @@ export default function CourseDetailPage({ course, progress, onBack, onOpenChapt
           <p>Chọn một chương để xem danh sách chuyên đề và tiếp tục lộ trình học của bạn.</p>
         </div>
         <div className="course-detail-stats">
-          <div><strong>{stats.chapterCount}</strong><span>chương</span></div>
-          <div><strong>{stats.topicCount}</strong><span>chuyên đề</span></div>
+          <div><strong>{stats.chapterCount || "—"}</strong><span>{stats.chapterCount ? "chương" : "Chưa có chương"}</span></div>
+          <div><strong>{stats.topicCount || "—"}</strong><span>{stats.topicCount ? "chuyên đề" : "Chưa có chuyên đề"}</span></div>
           <div><strong>{stats.percent}%</strong><span>hoàn thành</span></div>
         </div>
         <div className="course-detail-progress" role="progressbar" aria-label="Tiến độ khóa học" aria-valuemin={0} aria-valuemax={100} aria-valuenow={stats.percent}>
